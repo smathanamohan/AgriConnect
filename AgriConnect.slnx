@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AdminService/AdminService.csproj" />
+    <Project Path="src/AgriConnect.Shared/AgriConnect.Shared.csproj" />
+    <Project Path="src/ApiGateway/ApiGateway.csproj" />
+    <Project Path="src/ClientApp/ClientApp.csproj" />
+    <Project Path="src/FarmerService/FarmerService.csproj" />
+    <Project Path="src/OfficerService/OfficerService.csproj" />
+    <Project Path="src/SupplierService/SupplierService.csproj" />
+  </Folder>
+</Solution>
