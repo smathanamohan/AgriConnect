@@ -10,4 +10,8 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\AgriConnect.Shared\AgriConnect.Shared.csproj" />
+  </ItemGroup>
+
 </Project>
