@@ -14,6 +14,7 @@ builder.Services.AddDbContext<AdminDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<TokenService>();
+builder.Services.AddHttpClient("services", c => c.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddAgriConnectJwt(builder.Configuration);
 
 var app = builder.Build();
