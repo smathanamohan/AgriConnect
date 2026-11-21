@@ -1,0 +1,42 @@
+@model RecommendationVm
+@{
+    ViewData["Title"] = "Recommendation";
+}
+
+<div class="page-head">
+    <h1>Write a recommendation</h1>
+    <p>Send advice to a farmer about a supply request.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="ac-card ac-card-body">
+            <form asp-action="Recommend" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="RequestId" class="form-label">Supply request id</label>
+                        <input asp-for="RequestId" class="form-control" />
+                        <span asp-validation-for="RequestId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FarmerId" class="form-label">Farmer id</label>
+                        <input asp-for="FarmerId" class="form-control" />
+                        <span asp-validation-for="FarmerId" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Message" class="form-label"></label>
+                    <textarea asp-for="Message" class="form-control" rows="5"></textarea>
+                    <span asp-validation-for="Message" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-success">Send recommendation</button>
+                <a asp-action="Pending" class="btn btn-link">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

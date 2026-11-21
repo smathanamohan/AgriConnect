@@ -1,0 +1,85 @@
+@{
+    ViewData["Title"] = "Welcome";
+    ViewData["Full"] = true;
+}
+
+<section class="lp-hero">
+    <div class="lp-hero-inner container">
+        <span class="lp-chip">Sustaining Earth</span>
+        <h1>Grow the Future with Sustainable Agriculture</h1>
+        <p>AgriConnect brings farmers, suppliers and agriculture officers onto one platform. Every quotation is price-checked by an officer before a farmer ever sees it.</p>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-lime btn-lg" asp-controller="Account" asp-action="Register">Create an account <span class="arrow">&#8599;</span></a>
+            <a class="btn btn-glass btn-lg" asp-controller="Account" asp-action="Login">Log in</a>
+        </div>
+    </div>
+</section>
+
+<section class="lp-stats">
+    <div class="container">
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-3"><div class="lp-stat"><b>4</b><span>User roles</span></div></div>
+            <div class="col-6 col-md-3"><div class="lp-stat"><b>5</b><span>Microservices</span></div></div>
+            <div class="col-6 col-md-3"><div class="lp-stat"><b>100%</b><span>Officer-verified prices</span></div></div>
+            <div class="col-6 col-md-3"><div class="lp-stat"><b>1</b><span>Secure gateway</span></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-section container">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-5">
+            <p class="lp-kicker">About the platform</p>
+            <h2 class="lp-title">Where technology meets the roots of nature</h2>
+            <p class="text-muted">Farmers post what they need, suppliers compete with quotations, and agriculture officers keep prices fair. One account, one secure login, every service behind a single gateway.</p>
+            <a class="btn btn-dark-green" asp-controller="Account" asp-action="Login">Get started <span class="arrow">&#8599;</span></a>
+        </div>
+        <div class="col-lg-7">
+            <div class="lp-photo lp-photo-urban"></div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-section container">
+    <p class="lp-kicker">One platform</p>
+    <h2 class="lp-title">Built for every role</h2>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+            <div class="lp-role">
+                <div class="lp-role-img img-farmer"></div>
+                <div class="lp-role-body"><h3>Farmer</h3><p>Post supply requests and choose from verified quotations.</p></div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="lp-role">
+                <div class="lp-role-img img-supplier"></div>
+                <div class="lp-role-body"><h3>Supplier</h3><p>Browse open requests and submit competitive quotations.</p></div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="lp-role">
+                <div class="lp-role-img img-officer"></div>
+                <div class="lp-role-body"><h3>Agriculture Officer</h3><p>Verify quotation prices and advise farmers.</p></div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="lp-role">
+                <div class="lp-role-img img-admin"></div>
+                <div class="lp-role-body"><h3>Admin</h3><p>Manage users and watch activity across every service.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-dark">
+    <div class="container">
+        <p class="lp-kicker lime">How it works</p>
+        <h2 class="lp-title text-white">From request to delivery in four steps</h2>
+        <div class="row g-3 mt-2">
+            <div class="col-md-6 col-lg-3"><div class="lp-step"><i>01</i><h4>Post a request</h4><p>A farmer describes what is needed and in what quantity.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="lp-step"><i>02</i><h4>Receive quotations</h4><p>Suppliers respond. Each quotation goes to an officer.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="lp-step"><i>03</i><h4>Price verified</h4><p>Officers approve or reject with clear remarks.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="lp-step"><i>04</i><h4>Accept and deliver</h4><p>The farmer confirms and delivery is tracked.</p></div></div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,46 @@
+@model List<VerificationVm>
+@{
+    ViewData["Title"] = "Verifications";
+}
+
+<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <h1>Pending verifications</h1>
+        <p>Quotations waiting for a price check.</p>
+    </div>
+    <span class="pill pill-Officer fs-6">@Model.Count waiting</span>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="ac-card"><div class="empty">Nothing waiting for review. Nice work!</div></div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var v in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="ac-card verify-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <div class="fw-bold fs-5">@v.ItemName</div>
+                            <div class="meta">Request #@v.RequestId &middot; Quotation #@v.QuotationId</div>
+                        </div>
+                        <span class="pill pill-off">Pending</span>
+                    </div>
+                    <div class="price my-2">@v.TotalPrice.ToString("N2")</div>
+                    <div class="meta mb-3">
+                        Supplier #@v.SupplierId &middot; Farmer #@v.FarmerId<br />
+                        Submitted @v.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
+                    </div>
+                    <div class="mt-auto d-flex gap-2">
+                        <a class="btn btn-success btn-sm flex-fill" asp-action="Decide" asp-route-id="@v.Id">Review</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-action="Recommend"
+                           asp-route-requestId="@v.RequestId" asp-route-farmerId="@v.FarmerId">Recommend</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

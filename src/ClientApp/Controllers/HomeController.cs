@@ -1,6 +1,6 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using ClientApp.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ClientApp.Controllers;
 
@@ -8,17 +8,17 @@ public class HomeController : Controller
 {
     public IActionResult Index()
     {
-        return View();
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
+        var role = HttpContext.Session.GetString("role");
+        return role switch
+        {
+            null => View("Landing"),
+            "Admin" => RedirectToAction("Users", "Admin"),
+            "Officer" => RedirectToAction("Pending", "Officer"),
+            _ => View()   // Farmer / Supplier home
+        };
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-    }
+    public IActionResult Error() =>
+        View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
 }

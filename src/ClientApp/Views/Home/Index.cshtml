@@ -1,8 +1,35 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
+    var role = Context.Session.GetString("role");
+    var name = Context.Session.GetString("name");
+    var isFarmer = role == "Farmer";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero">
+    <h1>Welcome back, @name.</h1>
+    <p class="lead">
+        You are signed in as a <strong>@role</strong>.
+        @(isFarmer ? "Your supply requests and verified quotations will appear here."
+                   : "Open supply requests and your quotations will appear here.")
+    </p>
+</section>
+
+<h2 class="section-title">What you will do</h2>
+<div class="row g-3">
+    @if (isFarmer)
+    {
+        <div class="col-md-4"><div class="ac-card role-card"><div class="role-badge rb-farmer">1</div><h3>Post a request</h3><p>Describe the supplies you need.</p></div></div>
+        <div class="col-md-4"><div class="ac-card role-card"><div class="role-badge rb-farmer">2</div><h3>Compare quotations</h3><p>Only officer-verified quotations are shown.</p></div></div>
+        <div class="col-md-4"><div class="ac-card role-card"><div class="role-badge rb-farmer">3</div><h3>Accept and track</h3><p>Confirm an offer and follow delivery.</p></div></div>
+    }
+    else
+    {
+        <div class="col-md-4"><div class="ac-card role-card"><div class="role-badge rb-supplier">1</div><h3>Find requests</h3><p>Browse what farmers are asking for.</p></div></div>
+        <div class="col-md-4"><div class="ac-card role-card"><div class="role-badge rb-supplier">2</div><h3>Send a quotation</h3><p>It goes to an officer for a price check.</p></div></div>
+        <div class="col-md-4"><div class="ac-card role-card"><div class="role-badge rb-supplier">3</div><h3>Deliver</h3><p>Fulfil confirmed orders.</p></div></div>
+    }
+</div>
+
+<div class="alert alert-info mt-4">
+    The @(isFarmer ? "Farmer" : "Supplier") service forms are being connected. Until then, this page shows the workflow only.
 </div>

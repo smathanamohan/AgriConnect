@@ -1,0 +1,56 @@
+@model RegisterVm
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="ac-card auth-wrap">
+    <div class="auth-side">
+        <h2>Join AgriConnect</h2>
+        <p>Pick the role that fits you. You can start using it right away.</p>
+        <ul>
+            <li>Farmers request supplies</li>
+            <li>Suppliers send quotations</li>
+            <li>Officers verify prices</li>
+        </ul>
+    </div>
+    <div class="auth-form">
+        <h1 class="h3 fw-bold mb-1">Create an account</h1>
+        <p class="text-muted mb-4">It only takes a minute.</p>
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label asp-for="Role" class="form-label"></label>
+                    <select asp-for="Role" class="form-select">
+                        <option value="Farmer">Farmer</option>
+                        <option value="Supplier">Supplier</option>
+                        <option value="Officer">Officer</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success w-100 py-2">Register</button>
+            <p class="text-center text-muted mt-3 mb-0">
+                Already registered? <a asp-action="Login">Log in</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

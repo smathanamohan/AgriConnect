@@ -1,0 +1,73 @@
+@model AnalyticsVm?
+@{
+    ViewData["Title"] = "Analytics";
+}
+
+<div class="page-head">
+    <h1>System analytics</h1>
+    <p>Users across roles and activity reported by each service.</p>
+</div>
+
+@if (Model is null)
+{
+    <div class="ac-card"><div class="empty">No data available right now.</div></div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="ac-card stat-card stat-accent"><div class="stat-value">@Model.TotalUsers</div><div class="stat-label">Total users</div></div></div>
+        <div class="col-md-4"><div class="ac-card stat-card stat-accent blue"><div class="stat-value">@Model.ActiveUsers</div><div class="stat-label">Active</div></div></div>
+        <div class="col-md-4"><div class="ac-card stat-card stat-accent mute"><div class="stat-value">@Model.InactiveUsers</div><div class="stat-label">Inactive</div></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="ac-card ac-card-body h-100">
+                <h2 class="h5 fw-bold mb-3">Users by role</h2>
+                @foreach (var r in Model.UsersByRole)
+                {
+                    var pct = Model.TotalUsers == 0 ? 0 : (int)Math.Round(100.0 * r.Total / Model.TotalUsers);
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span><span class="pill pill-@r.Role">@r.Role</span></span>
+                            <span class="text-muted small">@r.Total total, @r.Active active</span>
+                        </div>
+                        <div class="bar-track"><div class="bar-fill" style="width:@(pct)%"></div></div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="ac-card ac-card-body h-100">
+                <h2 class="h5 fw-bold mb-3">Services</h2>
+                <div class="row g-3">
+                    @foreach (var s in Model.Services)
+                    {
+                        <div class="col-md-6">
+                            <div class="ac-card p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-semibold">@s.Service</span>
+                                    @if (s.Available) { <span class="pill pill-on">Online</span> }
+                                    else { <span class="pill pill-bad">Unavailable</span> }
+                                </div>
+                                @if (s.Available)
+                                {
+                                    <div class="d-flex gap-4">
+                                        <div><div class="fs-4 fw-bold">@s.TotalRecords</div><div class="text-muted small">Records</div></div>
+                                        <div><div class="fs-4 fw-bold">@s.Pending</div><div class="text-muted small">Pending</div></div>
+                                        <div><div class="fs-4 fw-bold">@s.Completed</div><div class="text-muted small">Completed</div></div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-muted small">This service did not respond.</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="text-muted small mt-3">Generated @Model.GeneratedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</p>
+}
