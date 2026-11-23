@@ -1,0 +1,108 @@
+@model ComplianceVm?
+@{
+    ViewData["Title"] = "Compliance";
+}
+
+<div class="page-head">
+    <h1>Compliance monitoring</h1>
+    <p>Spot suppliers and prices that need a closer look.</p>
+</div>
+
+@if (Model is null)
+{
+    <div class="ac-card"><div class="empty">Compliance data could not be loaded.</div></div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="ac-card stat-card stat-accent warn"><div class="stat-value">@Model.Suppliers.Count(s => s.Flagged)</div><div class="stat-label">Suppliers flagged</div></div></div>
+        <div class="col-md-4"><div class="ac-card stat-card stat-accent blue"><div class="stat-value">@Model.Overdue.Count</div><div class="stat-label">Waiting over @Model.OverdueHours h</div></div></div>
+        <div class="col-md-4"><div class="ac-card stat-card stat-accent mute"><div class="stat-value">@Model.PriceAlerts.Count</div><div class="stat-label">Price alerts</div></div></div>
+    </div>
+
+    <div class="ac-card ac-card-body mb-3">
+        <h2 class="h5 fw-bold mb-1">Suppliers</h2>
+        <p class="text-muted small">A supplier is flagged when at least half of its decided quotations were rejected (minimum 2 decisions).</p>
+        @if (Model.Suppliers.Count == 0)
+        {
+            <div class="empty py-3">No supplier activity yet.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table ac-table">
+                    <thead><tr><th>Supplier</th><th>Quotations</th><th>Approved</th><th>Rejected</th><th>Pending</th><th>Rejection rate</th><th>Avg. price</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var s in Model.Suppliers)
+                    {
+                        <tr>
+                            <td class="fw-semibold">#@s.SupplierId</td>
+                            <td>@s.Total</td>
+                            <td>@s.Approved</td>
+                            <td>@s.Rejected</td>
+                            <td>@s.Pending</td>
+                            <td style="min-width:150px">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="bar-track flex-fill"><div class="bar-fill" style="width:@(s.RejectionRate.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+                                    <span class="small">@s.RejectionRate.ToString("0.#")%</span>
+                                </div>
+                            </td>
+                            <td>@s.AvgPrice.ToString("N2")</td>
+                            <td>@if (s.Flagged) { <span class="pill pill-bad">Review</span> } else { <span class="pill pill-on">OK</span> }</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="ac-card ac-card-body h-100">
+                <h2 class="h5 fw-bold mb-1">Price alerts</h2>
+                <p class="text-muted small">Quotations more than 30% above the average for the same item.</p>
+                @if (Model.PriceAlerts.Count == 0)
+                {
+                    <div class="empty py-3">No unusual prices.</div>
+                }
+                else
+                {
+                    foreach (var a in Model.PriceAlerts)
+                    {
+                        <div class="d-flex justify-content-between align-items-center py-2 border-top">
+                            <div>
+                                <div class="fw-semibold">@a.ItemName</div>
+                                <div class="text-muted small">@a.TotalPrice.ToString("N2") vs average @a.AveragePrice.ToString("N2") &middot; @a.Status</div>
+                            </div>
+                            <span class="pill pill-bad">+@a.DeviationPercent.ToString("0.#")%</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="ac-card ac-card-body h-100">
+                <h2 class="h5 fw-bold mb-1">Overdue reviews</h2>
+                <p class="text-muted small">Pending for more than @Model.OverdueHours hours.</p>
+                @if (Model.Overdue.Count == 0)
+                {
+                    <div class="empty py-3">Nothing is overdue.</div>
+                }
+                else
+                {
+                    foreach (var v in Model.Overdue)
+                    {
+                        <div class="d-flex justify-content-between align-items-center py-2 border-top">
+                            <div>
+                                <div class="fw-semibold">@v.ItemName</div>
+                                <div class="text-muted small">Supplier #@v.SupplierId &middot; since @v.CreatedAt.ToLocalTime().ToString("dd MMM HH:mm")</div>
+                            </div>
+                            <a class="btn btn-success btn-sm" asp-action="Decide" asp-route-id="@v.Id">Review</a>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}

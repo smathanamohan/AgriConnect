@@ -78,7 +78,7 @@ a:hover { color: var(--g800); }
     border-radius: 16px;
     box-shadow: var(--card-shadow);
 }
-.ac-card .ac-card-body { padding: 1.25rem 1.5rem; }
+.ac-card-body { padding: 1.4rem 1.6rem; }
 
 .btn { border-radius: 10px; font-weight: 600; }
 .btn-success { background: var(--g700); border-color: var(--g700); }
@@ -272,3 +272,59 @@ body { font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; }
 
 .avatar { object-fit: cover; overflow: hidden; }
 .avatar.xl { width: 88px; height: 88px; font-size: 2rem; }
+
+/* =====================================================
+   Signed-in pages: photo background, glass cards, polish
+   ===================================================== */
+body.theme-user {
+    background:
+        linear-gradient(rgba(8, 28, 16, .82), rgba(8, 28, 16, .82)),
+        url("/images/hero-farm.jpg") center / cover no-repeat fixed;
+}
+body.theme-officer {
+    background:
+        linear-gradient(rgba(8, 28, 16, .78), rgba(8, 28, 16, .78)),
+        url("/images/officer-bg.jpg.jpg") center / cover no-repeat fixed;
+}
+
+.theme-user .page-head { margin: 2rem 0 1.5rem; }
+.theme-user .page-head h1 { color: #fff; font-size: 2.1rem; font-weight: 800; letter-spacing: -.02em; }
+.theme-user .page-head p { color: rgba(255, 255, 255, .78); font-size: 1rem; }
+
+.theme-user .ac-card {
+    background: rgba(255, 255, 255, .97);
+    border: 1px solid rgba(255, 255, 255, .5);
+    border-radius: 20px;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, .22);
+}
+.theme-user .stat-card { padding: 1.3rem 1.5rem; transition: transform .15s ease; }
+.theme-user .stat-card:hover { transform: translateY(-3px); }
+.theme-user .stat-card .stat-value { font-size: 2.4rem; font-weight: 800; color: var(--forest); }
+.theme-user .stat-card .stat-label { font-weight: 600; letter-spacing: .08em; font-size: .75rem; }
+.theme-user .stat-accent { border-left-width: 6px; }
+
+.theme-user .ac-table thead th { background: #f4f8f1; color: #4b5563; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; border-bottom: 1px solid #e5ece1; padding: .85rem 1rem; }
+.theme-user .ac-table tbody tr:hover { background: #f4faf0; }
+.theme-user h2.h5 { color: var(--forest); }
+
+/* buttons on the dark background */
+.theme-user .page-head .btn-outline-success { color: #fff; border: 1.5px solid rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .08); }
+.theme-user .page-head .btn-outline-success:hover { background: var(--lime2); border-color: var(--lime2); color: var(--forest); }
+.theme-user .page-head .btn-success { background: var(--lime2); border-color: var(--lime2); color: var(--forest); }
+.theme-user .page-head .btn-success:hover { background: #d8ff5c; border-color: #d8ff5c; color: var(--forest); }
+.theme-user .page-head .btn-group .btn-outline-success { color: #fff; }
+.theme-user .page-head .btn-group .btn-success { background: var(--lime2); color: var(--forest); }
+.theme-user .page-head .pill { box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
+
+.theme-user .btn-success { background: var(--g700); border-color: var(--g700); }
+.theme-user .form-control, .theme-user .form-select { background-color: #fff; }
+
+.theme-user .alert { border: 0; border-radius: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, .22); }
+.theme-user .ac-footer { background: rgba(8, 28, 16, .92); color: rgba(255, 255, 255, .7); border-top: 0; margin-top: 3rem; }
+
+/* current page in the top bar */
+.ac-nav .nav-link.active { color: var(--forest) !important; background: var(--lime2); }
+.ac-nav .nav-link { transition: background .15s ease, color .15s ease; }
+
+/* profile */
+.avatar.xl { box-shadow: 0 0 0 4px rgba(200, 245, 66, .5); }

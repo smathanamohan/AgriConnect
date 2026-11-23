@@ -1,0 +1,54 @@
+@model MonitoringVm?
+@{
+    ViewData["Title"] = "Monitoring";
+}
+
+<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <h1>Platform monitoring</h1>
+        <p>Live reachability and response time of every part of the platform.</p>
+    </div>
+    <a class="btn btn-outline-success" asp-action="Monitoring">Refresh</a>
+</div>
+
+@if (Model is null)
+{
+    <div class="ac-card"><div class="empty">Monitoring data could not be loaded. Is the Admin service running?</div></div>
+}
+else
+{
+    <div class="ac-card overflow-hidden mb-3">
+        <div class="table-responsive">
+            <table class="table ac-table">
+                <thead><tr><th>Component</th><th>Address</th><th>Status</th><th>Response</th><th>Note</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold">API Gateway</td>
+                        <td class="text-muted small">http://localhost:5000</td>
+                        <td><span class="pill pill-on">Online</span></td>
+                        <td class="text-muted">-</td>
+                        <td class="text-muted small">This page was served through it.</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Admin database</td>
+                        <td class="text-muted small">AgriConnect_AdminDB</td>
+                        <td>@if (Model.DatabaseOnline) { <span class="pill pill-on">Online</span> } else { <span class="pill pill-bad">Offline</span> }</td>
+                        <td>@Model.DatabaseMs ms</td>
+                        <td class="text-muted small"></td>
+                    </tr>
+                    @foreach (var s in Model.Services)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@s.Service service</td>
+                            <td class="text-muted small">@s.Url</td>
+                            <td>@if (s.Online) { <span class="pill pill-on">Online</span> } else { <span class="pill pill-bad">Offline</span> }</td>
+                            <td>@s.ResponseMs ms</td>
+                            <td class="text-muted small">@(s.Error ?? (s.StatusCode is int c ? "HTTP " + c : ""))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="text-muted small">Checked @Model.CheckedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")</p>
+}

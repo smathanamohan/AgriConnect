@@ -13,6 +13,33 @@ public class AdminController : RoleController
     protected override string RequiredRole => "Admin";
 
     [HttpGet]
+    public async Task<IActionResult> Dashboard()
+    {
+        var analytics = await _api.GetAsync<AnalyticsVm>("/gateway/analytics");
+        if (analytics.Status == 401) return ExpiredSession();
+        var monitoring = await _api.GetAsync<MonitoringVm>("/gateway/monitoring");
+        var users = await _api.GetAsync<List<UserVm>>("/gateway/users");
+
+        if (!analytics.Ok) TempData["Error"] = analytics.Error;
+
+        return View(new AdminDashboardVm
+        {
+            Analytics = analytics.Data,
+            Monitoring = monitoring.Data,
+            Recent = (users.Data ?? new List<UserVm>()).OrderByDescending(u => u.CreatedAt).Take(6).ToList()
+        });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Monitoring()
+    {
+        var r = await _api.GetAsync<MonitoringVm>("/gateway/monitoring");
+        if (r.Status == 401) return ExpiredSession();
+        if (!r.Ok) TempData["Error"] = r.Error;
+        return View(r.Data);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Users(string? role, string? search, string? status)
     {
         var qs = new List<string>();

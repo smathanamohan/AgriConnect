@@ -1,15 +1,21 @@
+using ClientApp.Models;
 using ClientApp.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace ClientApp.Controllers;
 
-/// <summary>My profile: any logged-in user can set or remove their picture.</summary>
+/// <summary>My profile: details, picture and password for any logged-in user.</summary>
 public class ProfileController : Controller
 {
     private readonly IWebHostEnvironment _env;
+    private readonly ApiClient _api;
 
-    public ProfileController(IWebHostEnvironment env) => _env = env;
+    public ProfileController(IWebHostEnvironment env, ApiClient api)
+    {
+        _env = env;
+        _api = api;
+    }
 
     public override void OnActionExecuting(ActionExecutingContext context)
     {
@@ -20,8 +26,21 @@ public class ProfileController : Controller
 
     private int UserId => HttpContext.Session.GetInt32("userId")!.Value;
 
+    private async Task<IActionResult> ShowAsync(ChangePasswordVm form)
+    {
+        var r = await _api.GetAsync<ProfileVm>("/gateway/auth/me");
+        if (r.Status == 401)
+        {
+            HttpContext.Session.Clear();
+            TempData["Error"] = "Your session has expired. Please log in again.";
+            return RedirectToAction("Login", "Account");
+        }
+        ViewBag.Profile = r.Data;
+        return View("Index", form);
+    }
+
     [HttpGet]
-    public IActionResult Index() => View();
+    public Task<IActionResult> Index() => ShowAsync(new ChangePasswordVm());
 
     /// <summary>Serves the logged-in user's own picture.</summary>
     [HttpGet]
@@ -73,6 +92,23 @@ public class ProfileController : Controller
         AvatarStore.Delete(_env.ContentRootPath, UserId);
         HttpContext.Session.SetString("avatar", "");
         TempData["Success"] = "Profile picture removed.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ChangePassword(ChangePasswordVm vm)
+    {
+        if (!ModelState.IsValid) return await ShowAsync(new ChangePasswordVm());
+
+        var r = await _api.PutAsync<object>("/gateway/auth/password",
+            new { currentPassword = vm.CurrentPassword, newPassword = vm.NewPassword });
+        if (!r.Ok)
+        {
+            ModelState.AddModelError("", r.Error ?? "Could not change the password.");
+            return await ShowAsync(new ChangePasswordVm());
+        }
+
+        TempData["Success"] = "Password changed. Use the new password next time you log in.";
         return RedirectToAction(nameof(Index));
     }
 }

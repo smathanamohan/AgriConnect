@@ -13,6 +13,46 @@ public class OfficerController : RoleController
     protected override string RequiredRole => "Officer";
 
     [HttpGet]
+    public async Task<IActionResult> Dashboard()
+    {
+        var r = await _api.GetAsync<OfficerDashboardVm>("/gateway/officer/dashboard");
+        if (r.Status == 401) return ExpiredSession();
+        if (!r.Ok) TempData["Error"] = r.Error;
+        return View(r.Data);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> History(string? status)
+    {
+        var url = "/gateway/officer/history";
+        if (status is "Approved" or "Rejected") url += "?status=" + status;
+
+        var r = await _api.GetAsync<List<VerificationVm>>(url);
+        if (r.Status == 401) return ExpiredSession();
+        if (!r.Ok) TempData["Error"] = r.Error;
+        ViewBag.Status = status;
+        return View(r.Data ?? new List<VerificationVm>());
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Compliance()
+    {
+        var r = await _api.GetAsync<ComplianceVm>("/gateway/officer/compliance");
+        if (r.Status == 401) return ExpiredSession();
+        if (!r.Ok) TempData["Error"] = r.Error;
+        return View(r.Data);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Recommendations()
+    {
+        var r = await _api.GetAsync<List<RecommendationItemVm>>("/gateway/officer/recommendations/mine");
+        if (r.Status == 401) return ExpiredSession();
+        if (!r.Ok) TempData["Error"] = r.Error;
+        return View(r.Data ?? new List<RecommendationItemVm>());
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Pending()
     {
         var r = await _api.GetAsync<List<VerificationVm>>("/gateway/officer/verifications/pending");
@@ -73,6 +113,6 @@ public class OfficerController : RoleController
         }
 
         TempData["Success"] = "Recommendation sent to the farmer.";
-        return RedirectToAction(nameof(Pending));
+        return RedirectToAction(nameof(Recommendations));
     }
 }

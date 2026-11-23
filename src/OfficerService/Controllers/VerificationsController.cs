@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using AgriConnect.Shared.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,9 +12,16 @@ namespace OfficerService.Controllers;
 [Route("api/verifications")]
 public class VerificationsController : ControllerBase
 {
-    private readonly OfficerDbContext _db;
+    private static readonly HttpClient Peer = new() { Timeout = TimeSpan.FromSeconds(5) };
 
-    public VerificationsController(OfficerDbContext db) => _db = db;
+    private readonly OfficerDbContext _db;
+    private readonly IConfiguration _config;
+
+    public VerificationsController(OfficerDbContext db, IConfiguration config)
+    {
+        _db = db;
+        _config = config;
+    }
 
     // Supplier Service sends a quotation here for verification (service-to-service)
     [HttpPost("submit")]
@@ -79,7 +87,31 @@ public class VerificationsController : ControllerBase
         v.DecidedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
 
-        // TODO (integration): notify Farmer Service of the decision via HttpClient
+        // Tell the Supplier and Farmer services about the decision (best effort)
+        await NotifyAsync(v);
         return Ok(v);
+    }
+
+    private async Task NotifyAsync(Verification v)
+    {
+        var auth = Request.Headers.Authorization.ToString();
+        var supplierUrl = _config["Services:Supplier"] ?? "http://localhost:5002";
+        var farmerUrl = _config["Services:Farmer"] ?? "http://localhost:5001";
+
+        await SendAsync(HttpMethod.Put, $"{supplierUrl}/api/quotations/{v.QuotationId}/verification",
+            new { status = v.Status, remarks = v.Remarks }, auth);
+        await SendAsync(HttpMethod.Put, $"{farmerUrl}/api/requests/{v.RequestId}/status",
+            new { status = v.Status }, auth);
+    }
+
+    private static async Task SendAsync(HttpMethod method, string url, object body, string auth)
+    {
+        try
+        {
+            using var msg = new HttpRequestMessage(method, url) { Content = JsonContent.Create(body) };
+            msg.Headers.Authorization = AuthenticationHeaderValue.Parse(auth);
+            using var res = await Peer.SendAsync(msg);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { }
     }
 }

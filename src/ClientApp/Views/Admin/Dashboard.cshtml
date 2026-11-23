@@ -1,0 +1,101 @@
+@model AdminDashboardVm
+@{
+    ViewData["Title"] = "Admin dashboard";
+    var name = Context.Session.GetString("name");
+    var a = Model.Analytics;
+    var m = Model.Monitoring;
+    var online = m?.Services.Count(s => s.Online) ?? 0;
+    var totalSvc = m?.Services.Count ?? 0;
+}
+
+<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <h1>Hello, @name</h1>
+        <p>Platform overview: users, activity and service health.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-success" asp-action="CreateUser">+ Add user</a>
+        <a class="btn btn-outline-success" asp-action="Users">Manage users</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent"><div class="stat-value">@(a?.TotalUsers ?? 0)</div><div class="stat-label">Total users</div></div></div>
+    <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent blue"><div class="stat-value">@(a?.ActiveUsers ?? 0)</div><div class="stat-label">Active</div></div></div>
+    <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent mute"><div class="stat-value">@(a?.InactiveUsers ?? 0)</div><div class="stat-label">Inactive</div></div></div>
+    <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent @(online == totalSvc && totalSvc > 0 ? "" : "warn")"><div class="stat-value">@online / @totalSvc</div><div class="stat-label">Services online</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="ac-card ac-card-body h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold m-0">Service health</h2>
+                <a asp-action="Monitoring" class="small">Details</a>
+            </div>
+            @if (m is null)
+            {
+                <div class="empty py-3">Monitoring data is not available.</div>
+            }
+            else
+            {
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span>API Gateway</span><span class="pill pill-on">Online</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span>Admin database</span>
+                    @if (m.DatabaseOnline) { <span class="pill pill-on">Online</span> } else { <span class="pill pill-bad">Offline</span> }
+                </div>
+                foreach (var s in m.Services)
+                {
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span>@s.Service service <span class="text-muted small">@s.ResponseMs ms</span></span>
+                        @if (s.Online) { <span class="pill pill-on">Online</span> } else { <span class="pill pill-bad">Offline</span> }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="ac-card ac-card-body h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold m-0">Newest users</h2>
+                <a asp-action="Users" class="small">View all</a>
+            </div>
+            @if (Model.Recent.Count == 0)
+            {
+                <div class="empty py-3">No users yet.</div>
+            }
+            else
+            {
+                foreach (var u in Model.Recent)
+                {
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <div class="fw-semibold">@u.Name</div>
+                            <div class="text-muted small">@u.Email &middot; joined @u.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</div>
+                        </div>
+                        <span class="pill pill-@u.Role">@u.Role</span>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@if (a is not null)
+{
+    <div class="ac-card ac-card-body mt-3">
+        <h2 class="h5 fw-bold mb-3">Users by role</h2>
+        <div class="row g-3">
+            @foreach (var r in a.UsersByRole)
+            {
+                var pct = a.TotalUsers == 0 ? 0 : (int)Math.Round(100.0 * r.Total / a.TotalUsers);
+                <div class="col-md-6 col-lg-3">
+                    <div class="d-flex justify-content-between mb-1"><span class="pill pill-@r.Role">@r.Role</span><span class="text-muted small">@r.Total</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:@(pct)%"></div></div>
+                </div>
+            }
+        </div>
+    </div>
+}

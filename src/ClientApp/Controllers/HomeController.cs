@@ -12,8 +12,8 @@ public class HomeController : Controller
         return role switch
         {
             null => View("Landing"),
-            "Admin" => RedirectToAction("Users", "Admin"),
-            "Officer" => RedirectToAction("Pending", "Officer"),
+            "Admin" => RedirectToAction("Dashboard", "Admin"),
+            "Officer" => RedirectToAction("Dashboard", "Officer"),
             _ => View()   // Farmer / Supplier home
         };
     }

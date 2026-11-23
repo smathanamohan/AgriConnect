@@ -33,6 +33,21 @@ public class RecommendationsController : ControllerBase
         return Ok(rec);
     }
 
+    // GET /api/recommendations/mine : recommendations written by the logged-in officer
+    [HttpGet("mine")]
+    [Authorize(Roles = "Officer")]
+    public async Task<IActionResult> Mine()
+    {
+        var me = int.Parse(User.FindFirst("userId")!.Value);
+        var list = await _db.Recommendations
+            .AsNoTracking()
+            .Where(r => r.OfficerId == me)
+            .OrderByDescending(r => r.CreatedAt)
+            .Take(100)
+            .ToListAsync();
+        return Ok(list);
+    }
+
     [HttpGet("request/{requestId:int}")]
     [Authorize]
     public async Task<IActionResult> GetForRequest(int requestId)

@@ -3,6 +3,9 @@
     var role = Context.Session.GetString("role");
     var userName = Context.Session.GetString("name") ?? "";
     var avatarVer = Context.Session.GetString("avatar");
+    var curC = (ViewContext.RouteData.Values["controller"] as string) ?? "";
+    var curA = (ViewContext.RouteData.Values["action"] as string) ?? "";
+    string Act(string c, string a) => curC.Equals(c, StringComparison.OrdinalIgnoreCase) && curA.Equals(a, StringComparison.OrdinalIgnoreCase) ? " active" : "";
     var initial = userName.Length > 0 ? userName.Substring(0, 1).ToUpper() : "?";
 }
 <!DOCTYPE html>
@@ -18,9 +21,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(role is null ? "" : "theme-user " + (role == "Officer" ? "theme-officer" : ""))">
     <header>
-        <nav class="navbar navbar-expand-md navbar-dark ac-nav">
+        <nav class="navbar navbar-expand-lg navbar-dark ac-nav">
             <div class="container">
                 <a class="navbar-brand" asp-controller="Home" asp-action="Index">
                     <img src="~/images/logo.png" alt="AgriConnect" class="ac-logo-img" />
@@ -34,14 +37,18 @@
                     <ul class="navbar-nav me-auto ms-md-3">
                         @if (role == "Admin")
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Users">Users</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="CreateUser">Add user</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Analytics">Analytics</a></li>
+                            <li class="nav-item"><a class="nav-link@(Act("Admin", "Dashboard"))" asp-controller="Admin" asp-action="Dashboard">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link@(Act("Admin", "Users"))" asp-controller="Admin" asp-action="Users">Users</a></li>
+                            <li class="nav-item"><a class="nav-link@(Act("Admin", "Analytics"))" asp-controller="Admin" asp-action="Analytics">Analytics</a></li>
+                            <li class="nav-item"><a class="nav-link@(Act("Admin", "Monitoring"))" asp-controller="Admin" asp-action="Monitoring">Monitoring</a></li>
                         }
                         else if (role == "Officer")
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Officer" asp-action="Pending">Verifications</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Officer" asp-action="Recommend">Recommendation</a></li>
+                            <li class="nav-item"><a class="nav-link@(Act("Officer", "Dashboard"))" asp-controller="Officer" asp-action="Dashboard">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link@(Act("Officer", "Pending"))" asp-controller="Officer" asp-action="Pending">Verifications</a></li>
+                            <li class="nav-item"><a class="nav-link@(Act("Officer", "History"))" asp-controller="Officer" asp-action="History">History</a></li>
+                            <li class="nav-item"><a class="nav-link@(Act("Officer", "Compliance"))" asp-controller="Officer" asp-action="Compliance">Compliance</a></li>
+                            <li class="nav-item"><a class="nav-link@(Act("Officer", "Recommendations"))" asp-controller="Officer" asp-action="Recommendations">Recommendations</a></li>
                         }
                     </ul>
                     <ul class="navbar-nav align-items-md-center">

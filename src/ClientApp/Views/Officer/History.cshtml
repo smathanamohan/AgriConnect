@@ -1,0 +1,45 @@
+@model List<VerificationVm>
+@{
+    ViewData["Title"] = "Decision history";
+    string? status = ViewBag.Status;
+}
+
+<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <h1>Decision history</h1>
+        <p>Every quotation that has been approved or rejected.</p>
+    </div>
+    <div class="btn-group" role="group">
+        <a class="btn btn-sm @(status is null ? "btn-success" : "btn-outline-success")" asp-action="History">All</a>
+        <a class="btn btn-sm @(status == "Approved" ? "btn-success" : "btn-outline-success")" asp-action="History" asp-route-status="Approved">Approved</a>
+        <a class="btn btn-sm @(status == "Rejected" ? "btn-success" : "btn-outline-success")" asp-action="History" asp-route-status="Rejected">Rejected</a>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="ac-card"><div class="empty">No decisions to show.</div></div>
+}
+else
+{
+    <div class="ac-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table ac-table">
+                <thead><tr><th>Item</th><th>Supplier</th><th>Price</th><th>Result</th><th>Remarks</th><th>Decided</th></tr></thead>
+                <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td><div class="fw-semibold">@v.ItemName</div><div class="text-muted small">Request #@v.RequestId &middot; Quotation #@v.QuotationId</div></td>
+                        <td>#@v.SupplierId</td>
+                        <td>@v.TotalPrice.ToString("N2")</td>
+                        <td><span class="pill @(v.Status == "Approved" ? "pill-on" : "pill-bad")">@v.Status</span></td>
+                        <td class="text-muted small">@(string.IsNullOrWhiteSpace(v.Remarks) ? "-" : v.Remarks)</td>
+                        <td class="text-muted small">@(v.DecidedAt?.ToLocalTime().ToString("dd MMM yyyy HH:mm"))</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

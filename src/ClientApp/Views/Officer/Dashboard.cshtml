@@ -1,0 +1,83 @@
+@model OfficerDashboardVm?
+@{
+    ViewData["Title"] = "Officer dashboard";
+    var name = Context.Session.GetString("name");
+}
+
+<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <h1>Hello, @name</h1>
+        <p>Your verification work at a glance.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-success" asp-action="Pending">Review pending</a>
+        <a class="btn btn-outline-success" asp-action="Recommend">Write recommendation</a>
+    </div>
+</div>
+
+@if (Model is null)
+{
+    <div class="ac-card"><div class="empty">The dashboard could not be loaded. Check that the Officer service is running.</div></div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent warn"><div class="stat-value">@Model.Pending</div><div class="stat-label">Pending</div></div></div>
+        <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent"><div class="stat-value">@Model.Approved</div><div class="stat-label">Approved</div></div></div>
+        <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent mute"><div class="stat-value">@Model.Rejected</div><div class="stat-label">Rejected</div></div></div>
+        <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent blue"><div class="stat-value">@Model.DecidedToday</div><div class="stat-label">Decided today</div></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="ac-card ac-card-body h-100">
+                <h2 class="h5 fw-bold mb-3">Performance</h2>
+                <div class="d-flex justify-content-between mb-1"><span>Approval rate</span><strong>@Model.ApprovalRate.ToString("0.#")%</strong></div>
+                <div class="bar-track mb-3"><div class="bar-fill" style="width:@(Model.ApprovalRate.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+                <dl class="row mb-0">
+                    <dt class="col-7 text-muted fw-normal">My decisions</dt><dd class="col-5 text-end">@Model.MyDecisions</dd>
+                    <dt class="col-7 text-muted fw-normal">Recommendations sent</dt><dd class="col-5 text-end">@Model.RecommendationsSent</dd>
+                    <dt class="col-7 text-muted fw-normal">Oldest waiting</dt>
+                    <dd class="col-5 text-end">
+                        @if (Model.OldestPendingHours is double h)
+                        {
+                            <span class="@(h > 48 ? "text-danger fw-bold" : "")">@(h < 1 ? "under 1 h" : h.ToString("0") + " h")</span>
+                        }
+                        else { <span>none</span> }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="ac-card ac-card-body h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold m-0">Recent decisions</h2>
+                    <a asp-action="History" class="small">View all</a>
+                </div>
+                @if (Model.Recent.Count == 0)
+                {
+                    <div class="empty py-4">No decisions yet.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table ac-table">
+                            <thead><tr><th>Item</th><th>Price</th><th>Result</th><th>Decided</th></tr></thead>
+                            <tbody>
+                            @foreach (var v in Model.Recent)
+                            {
+                                <tr>
+                                    <td><div class="fw-semibold">@v.ItemName</div><div class="text-muted small">Request #@v.RequestId</div></td>
+                                    <td>@v.TotalPrice.ToString("N2")</td>
+                                    <td><span class="pill @(v.Status == "Approved" ? "pill-on" : "pill-bad")">@v.Status</span></td>
+                                    <td class="text-muted small">@(v.DecidedAt?.ToLocalTime().ToString("dd MMM HH:mm"))</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
