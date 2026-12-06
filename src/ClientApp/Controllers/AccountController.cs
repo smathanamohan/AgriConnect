@@ -31,6 +31,11 @@ public class AccountController : Controller
         }
 
         SignIn(r.Data);
+        if (string.Equals(r.Data.Role, "Farmer", StringComparison.OrdinalIgnoreCase))
+        {
+            return RedirectToAction("Index", "Farmer");
+        }
+
         return RedirectToAction("Index", "Home");
     }
 
