@@ -6,16 +6,17 @@
     var role = p?.Role ?? Context.Session.GetString("role") ?? "";
     var av = Context.Session.GetString("avatar");
     var initial = name.Length > 0 ? name.Substring(0, 1).ToUpper() : "?";
+    var pwOpen = !ViewData.ModelState.IsValid;
 }
 
-<div class="page-head">
+<div class="page-head text-center">
     <h1>My profile</h1>
     <p>Your details, picture and password.</p>
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-6">
-        <div class="ac-card ac-card-body h-100">
+<div class="row g-3 justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+        <div class="ac-card ac-card-body">
             <div class="d-flex align-items-center gap-3 mb-4">
                 @if (!string.IsNullOrEmpty(av))
                 {
@@ -55,32 +56,37 @@
                     <button type="submit" class="btn btn-outline-secondary btn-sm">Remove picture</button>
                 </form>
             }
-        </div>
-    </div>
 
-    <div class="col-lg-6">
-        <div class="ac-card ac-card-body h-100">
-            <h2 class="h5 fw-bold mb-1">Change password</h2>
-            <p class="text-muted small mb-3">Use at least 6 characters. You stay logged in after changing it.</p>
-            <form asp-action="ChangePassword" method="post">
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-                <div class="mb-3">
-                    <label asp-for="CurrentPassword" class="form-label"></label>
-                    <input asp-for="CurrentPassword" class="form-control" autocomplete="current-password" />
-                    <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+            <hr class="my-4" />
+            <button type="button" class="btn btn-success" data-bs-toggle="collapse" data-bs-target="#pwPanel"
+                    aria-expanded="@(pwOpen ? "true" : "false")" aria-controls="pwPanel">
+                Change password
+            </button>
+
+            <div class="collapse @(pwOpen ? "show" : "")" id="pwPanel">
+                <div class="mt-4">
+                    <p class="text-muted small mb-3">Use at least 6 characters. You stay logged in after changing it.</p>
+                    <form asp-action="ChangePassword" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        <div class="mb-3">
+                            <label asp-for="CurrentPassword" class="form-label"></label>
+                            <input asp-for="CurrentPassword" class="form-control" autocomplete="current-password" />
+                            <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="NewPassword" class="form-label"></label>
+                            <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-4">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                        <button type="submit" class="btn btn-success">Update password</button>
+                    </form>
                 </div>
-                <div class="mb-3">
-                    <label asp-for="NewPassword" class="form-label"></label>
-                    <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
-                    <span asp-validation-for="NewPassword" class="text-danger small"></span>
-                </div>
-                <div class="mb-4">
-                    <label asp-for="ConfirmPassword" class="form-label"></label>
-                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
-                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-                </div>
-                <button type="submit" class="btn btn-success">Update password</button>
-            </form>
+            </div>
         </div>
     </div>
 </div>

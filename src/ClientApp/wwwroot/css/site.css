@@ -328,3 +328,107 @@ body.theme-officer {
 
 /* profile */
 .avatar.xl { box-shadow: 0 0 0 4px rgba(200, 245, 66, .5); }
+
+/* =====================================================
+   Theme v3: professional look, Times New Roman
+   (overrides the rules above; delete this block to go back)
+   ===================================================== */
+:root {
+    --serif: "Times New Roman", Times, "Liberation Serif", serif;
+    --bs-body-font-family: var(--serif);
+    --bs-font-sans-serif: var(--serif);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow-soft: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .07);
+}
+
+/* Times New Roman has a small x-height, so the base size goes up a little */
+html { font-size: 17px; }
+body, button, input, select, textarea, .btn, .form-control, .form-select, .navbar, .tooltip, .popover {
+    font-family: var(--serif);
+}
+body { line-height: 1.55; -webkit-font-smoothing: antialiased; }
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--serif);
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.2;
+}
+
+/* numbers line up in tables and stat cards */
+.stat-value, .price, .ac-table td, .lp-stat b { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- Navigation ---------- */
+.ac-nav { padding-block: .55rem; border-bottom: 1px solid rgba(200, 245, 66, .18); }
+.ac-nav .navbar-brand { font-size: 1.35rem; font-weight: 700; letter-spacing: .02em; }
+.ac-nav .nav-link { font-size: 1rem; font-weight: 400; border-radius: 0; padding: .45rem .85rem; border-bottom: 2px solid transparent; }
+.ac-nav .nav-link:hover { background: transparent; color: #fff; border-bottom-color: rgba(200, 245, 66, .5); }
+.ac-nav .nav-link.active { background: transparent; color: var(--lime2) !important; border-bottom-color: var(--lime2); font-weight: 700; }
+.ac-nav .user-chip { font-size: .95rem; }
+.ac-nav .btn-outline-light { border-radius: var(--radius-sm); }
+
+/* ---------- Page heading with a short accent rule ---------- */
+.page-head h1 { font-size: 2rem; font-weight: 700; letter-spacing: 0; }
+.page-head h1::after {
+    content: ""; display: block; width: 56px; height: 3px; margin-top: .55rem;
+    background: var(--lime2); border-radius: 2px;
+}
+.page-head.text-center h1::after { margin-inline: auto; }
+.page-head p { font-size: 1.05rem; font-style: italic; }
+.theme-user .page-head h1 { font-size: 2.2rem; letter-spacing: 0; }
+
+/* ---------- Cards ---------- */
+.ac-card, .theme-user .ac-card { border-radius: var(--radius); box-shadow: var(--shadow-soft); }
+.theme-user .ac-card { box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+.ac-card-body { padding: 1.5rem 1.75rem; }
+.ac-card h2.h5, .ac-card .h5 { font-size: 1.2rem; padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
+.ac-card .d-flex > h2.h5 { border-bottom: 0; padding-bottom: 0; }
+
+/* ---------- Buttons and forms ---------- */
+.btn { border-radius: var(--radius-sm); font-weight: 700; letter-spacing: .02em; }
+.btn-lime, .btn-glass, .btn-dark-green { border-radius: var(--radius-sm); }
+.form-control, .form-select { border-radius: var(--radius-sm); font-size: 1rem; }
+.form-label { font-size: .95rem; font-weight: 700; }
+
+/* ---------- Small caps labels ---------- */
+.stat-card .stat-label, .theme-user .stat-card .stat-label,
+.ac-table thead th, .theme-user .ac-table thead th,
+.lp-kicker {
+    font-family: var(--serif);
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+/* ---------- Stat cards ---------- */
+.stat-card .stat-value, .theme-user .stat-card .stat-value { font-weight: 700; font-size: 2.5rem; }
+.theme-user .stat-card:hover { transform: none; }
+.stat-accent, .theme-user .stat-accent { border-left-width: 4px; }
+
+/* ---------- Tables ---------- */
+.ac-table td { font-size: 1rem; }
+.ac-table tbody tr + tr td { border-top: 1px solid #eef1ec; }
+
+/* ---------- Pills ---------- */
+.pill { border-radius: 4px; font-size: .78rem; letter-spacing: .03em; padding: .2rem .55rem; }
+
+/* ---------- Landing page ---------- */
+.lp-hero h1 { font-weight: 700; letter-spacing: 0; line-height: 1.1; max-width: 18ch; }
+.lp-hero p { font-size: 1.15rem; }
+.lp-chip { border-radius: 4px; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }
+.lp-title { font-weight: 700; letter-spacing: 0; }
+.lp-stat b { font-weight: 700; }
+.lp-photo { border-radius: var(--radius); }
+.lp-role { border-radius: var(--radius); }
+.lp-role:hover { transform: translateY(-2px); }
+.lp-step { border-radius: var(--radius); }
+.lp-step i { font-weight: 700; font-style: italic; }
+
+/* ---------- Login / register ---------- */
+.auth-wrap { border-radius: var(--radius); }
+.auth-side h2 { font-weight: 700; font-size: 2rem; }
+
+/* ---------- Footer ---------- */
+.ac-footer { font-size: .9rem; letter-spacing: .02em; }
