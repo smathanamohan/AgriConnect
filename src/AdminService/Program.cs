@@ -30,15 +30,32 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AdminDbContext>();
     db.Database.Migrate();
 
-    if (!db.Users.Any(u => u.Role == "Admin"))
+    const string AdminEmail = "mathanadmin@gmail.com";
+    const string AdminPassword = "mathanadmin1234";
+    const string OldDefaultEmail = "admin@agriconnect.lk";
+
+    var admin = db.Users.FirstOrDefault(u => u.Role == "Admin" && u.Email == AdminEmail)
+                ?? db.Users.FirstOrDefault(u => u.Role == "Admin" && u.Email == OldDefaultEmail);
+
+    if (admin is null)
     {
-        db.Users.Add(new User
+        if (!db.Users.Any(u => u.Role == "Admin"))
         {
-            Name = "System Admin",
-            Email = "admin@agriconnect.lk",
-            Role = "Admin",
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123")
-        });
+            db.Users.Add(new User
+            {
+                Name = "System Admin",
+                Email = AdminEmail,
+                Role = "Admin",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(AdminPassword)
+            });
+            db.SaveChanges();
+        }
+    }
+    else if (admin.Email == OldDefaultEmail)
+    {
+        // one-time switch from the old default admin to the new one
+        admin.Email = AdminEmail;
+        admin.PasswordHash = BCrypt.Net.BCrypt.HashPassword(AdminPassword);
         db.SaveChanges();
     }
 }

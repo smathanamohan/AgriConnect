@@ -87,7 +87,7 @@ public class VerificationsController : ControllerBase
         v.DecidedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
 
-        // Tell the Supplier and Farmer services about the decision (best effort)
+        
         await NotifyAsync(v);
         return Ok(v);
     }

@@ -22,6 +22,11 @@ public class RegisterVm
     [Required, MinLength(6, ErrorMessage = "Password must be at least 6 characters."), DataType(DataType.Password)]
     public string Password { get; set; } = "";
 
+    [Required(ErrorMessage = "Please confirm the password."), DataType(DataType.Password)]
+    [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+    [Display(Name = "Confirm password")]
+    public string ConfirmPassword { get; set; } = "";
+
     [Required]
     public string Role { get; set; } = "Farmer";
 }
