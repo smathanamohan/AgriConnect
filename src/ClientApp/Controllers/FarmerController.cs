@@ -30,6 +30,7 @@ namespace ClientApp.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateRequest(FarmerRequestVm vm)
+
         {
             var farmerId = HttpContext.Session.GetInt32("userId");
 
@@ -53,5 +54,99 @@ namespace ClientApp.Controllers
             TempData["Success"] = "Supply request submitted successfully!";
             return RedirectToAction("Index");
         }
+
+        [HttpGet]
+        public async Task<IActionResult> ViewRequests()
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await _api.GetAsync<List<FarmerRequestVm>>(
+                $"/gateway/farmer/Farmers/requests/{farmerId}");
+
+            if (!result.Ok)
+            {
+                ViewBag.Error = result.Error;
+                return View(new List<FarmerRequestVm>());
+            }
+
+            return View(result.Data ?? new List<FarmerRequestVm>());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ViewCrops()
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await _api.GetAsync<List<CropListingVm>>($"/gateway/farmer/Farmers/crops/{farmerId}");
+
+            if (!result.Ok)
+            {
+                ViewBag.Error = result.Error;
+                return View(new List<CropListingVm>());
+            }
+
+            return View(result.Data ?? new List<CropListingVm>());
+        }
+
+        [HttpGet]
+        public IActionResult CreateCrop()
+        {
+            return View(new CropListingVm());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateCrop(CropListingVm vm)
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            if (!ModelState.IsValid)
+                return View(vm);
+
+            vm.FarmerId = farmerId.Value;
+
+            var result = await _api.PostAsync<object>(
+                "/gateway/farmer/Farmers/crops", vm);
+
+            if (!result.Ok)
+            {
+                ModelState.AddModelError("", result.Error ?? "Crop listing failed.");
+                return View(vm);
+            }
+
+            TempData["Success"] = "Crop listed successfully!";
+            return RedirectToAction("ViewCrops");
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> ViewOrders()
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await _api.GetAsync<List<OrderVm>>(
+                $"/gateway/farmer/Farmers/orders/{farmerId}");
+
+            if (!result.Ok)
+            {
+                ViewBag.Error = result.Error;
+                return View(new List<OrderVm>());
+            }
+
+            return View(result.Data ?? new List<OrderVm>());
+        }
+
     }
 }
