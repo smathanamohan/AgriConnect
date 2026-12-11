@@ -1,6 +1,7 @@
 @model MonitoringVm?
 @{
     ViewData["Title"] = "Monitoring";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
 }
 
 <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
@@ -17,38 +18,70 @@
 }
 else
 {
-    <div class="ac-card overflow-hidden mb-3">
-        <div class="table-responsive">
-            <table class="table ac-table">
-                <thead><tr><th>Component</th><th>Address</th><th>Status</th><th>Response</th><th>Note</th></tr></thead>
-                <tbody>
-                    <tr>
-                        <td class="fw-semibold">API Gateway</td>
-                        <td class="text-muted small">http://localhost:5000</td>
-                        <td><span class="pill pill-on">Online</span></td>
-                        <td class="text-muted">-</td>
-                        <td class="text-muted small">This page was served through it.</td>
-                    </tr>
-                    <tr>
-                        <td class="fw-semibold">Admin database</td>
-                        <td class="text-muted small">AgriConnect_AdminDB</td>
-                        <td>@if (Model.DatabaseOnline) { <span class="pill pill-on">Online</span> } else { <span class="pill pill-bad">Offline</span> }</td>
-                        <td>@Model.DatabaseMs ms</td>
-                        <td class="text-muted small"></td>
-                    </tr>
-                    @foreach (var s in Model.Services)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@s.Service service</td>
-                            <td class="text-muted small">@s.Url</td>
-                            <td>@if (s.Online) { <span class="pill pill-on">Online</span> } else { <span class="pill pill-bad">Offline</span> }</td>
-                            <td>@s.ResponseMs ms</td>
-                            <td class="text-muted small">@(s.Error ?? (s.StatusCode is int c ? "HTTP " + c : ""))</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+    var down = Model.Services.Count(s => !s.Online) + (Model.DatabaseOnline ? 0 : 1);
+    var parts = Model.Services.Count + 2;
+    var slowest = Math.Max(1, Model.Services.Where(s => s.Online).Select(s => s.ResponseMs).DefaultIfEmpty(0).Max());
+    slowest = Math.Max(slowest, Model.DatabaseMs);
+
+    <div class="of-attention @(down == 0 ? "okay" : "danger")">
+        <span>
+            @if (down == 0)
+            {
+                <strong>All @parts parts are online.</strong>
+            }
+            else
+            {
+                <strong>@down of @parts parts are offline.</strong> <span>The other services keep working on their own.</span>
+            }
+        </span>
+        <span class="of-attention-go">Checked @Model.CheckedAt.ToLocalTime().ToString("HH:mm:ss")</span>
     </div>
-    <p class="text-muted small">Checked @Model.CheckedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")</p>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-xl-4">
+            <div class="ad-comp">
+                <div class="ad-comp-head">
+                    <span><b>API Gateway</b><small>http://localhost:5000</small></span>
+                    <span class="pill pill-on ms-auto">Online</span>
+                </div>
+                <p class="text-muted small mb-0">This page was served through it.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="ad-comp @(Model.DatabaseOnline ? "" : "down")">
+                <div class="ad-comp-head">
+                    <span><b>Admin database</b><small>AgriConnect_AdminDB</small></span>
+                    @if (Model.DatabaseOnline) { <span class="pill pill-on ms-auto">Online</span> } else { <span class="pill pill-bad ms-auto">Offline</span> }
+                </div>
+                @if (Model.DatabaseOnline)
+                {
+                    <div class="ad-speed"><span style="width:@((100.0 * Model.DatabaseMs / slowest).ToString("0.#", inv))%"></span></div>
+                    <div class="small mt-1"><b>@Model.DatabaseMs ms</b> <span class="text-muted">response</span></div>
+                }
+            </div>
+        </div>
+        @foreach (var s in Model.Services)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="ad-comp @(s.Online ? "" : "down")">
+                    <div class="ad-comp-head">
+                        <span><b>@s.Service service</b><small>@s.Url</small></span>
+                        @if (s.Online) { <span class="pill pill-on ms-auto">Online</span> } else { <span class="pill pill-bad ms-auto">Offline</span> }
+                    </div>
+                    @if (s.Online)
+                    {
+                        <div class="ad-speed @(s.ResponseMs > 1000 ? "slow" : "")"><span style="width:@((100.0 * s.ResponseMs / slowest).ToString("0.#", inv))%"></span></div>
+                        <div class="small mt-1">
+                            <b>@s.ResponseMs ms</b> <span class="text-muted">response@(s.StatusCode is int c ? " · HTTP " + c : "")</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-danger small mb-0">@(s.Error ?? "No answer.")</p>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    <p class="ad-stamp">Checked @Model.CheckedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm:ss"). Press Refresh to check again.</p>
 }

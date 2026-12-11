@@ -1,40 +1,69 @@
 @model List<VerificationVm>
 @{
     ViewData["Title"] = "Verifications";
+    var nowUtc = DateTime.UtcNow;
 }
 
 <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
     <div>
         <h1>Pending verifications</h1>
-        <p>Quotations waiting for a price check.</p>
+        <p>Quotations waiting for a price check, oldest first.</p>
     </div>
     <span class="pill pill-Officer fs-6">@Model.Count waiting</span>
 </div>
 
 @if (Model.Count == 0)
 {
-    <div class="ac-card"><div class="empty">Nothing waiting for review. Nice work!</div></div>
+    <div class="ac-card">
+        <div class="empty">
+            Nothing is waiting for review. New quotations from suppliers will appear here.
+        </div>
+    </div>
 }
 else
 {
-    <div class="row g-3">
+    <div class="ac-card of-toolbar mb-3">
+        <label class="of-search">
+            <input id="pendingSearch" type="search" placeholder="Search by item, request, supplier or farmer" aria-label="Search pending quotations" />
+        </label>
+        <select id="pendingSort" class="form-select" aria-label="Sort">
+            <option value="oldest">Oldest first</option>
+            <option value="newest">Newest first</option>
+            <option value="high">Highest price</option>
+            <option value="low">Lowest price</option>
+        </select>
+    </div>
+
+    <div class="row g-3" id="pendingList">
         @foreach (var v in Model)
         {
-            <div class="col-md-6 col-lg-4">
-                <div class="ac-card verify-card">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
+            var hours = Math.Max(0, (nowUtc - v.CreatedAt.ToUniversalTime()).TotalHours);
+            var overdue = hours > 48;
+            var waitText = hours < 1 ? "under 1 h" : hours < 48 ? hours.ToString("0") + " h" : (hours / 24).ToString("0.#") + " days";
+            <div class="col-md-6 col-xl-4 of-item"
+                 data-search="@($"{v.ItemName} #{v.RequestId} #{v.QuotationId} supplier {v.SupplierId} farmer {v.FarmerId}".ToLowerInvariant())"
+                 data-created="@(new DateTimeOffset(v.CreatedAt.ToUniversalTime()).ToUnixTimeSeconds())"
+                 data-price="@v.TotalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                <div class="ac-card verify-card of-verify @(overdue ? "overdue" : "")">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                         <div>
-                            <div class="fw-bold fs-5">@v.ItemName</div>
+                            <div class="of-item-name">@v.ItemName</div>
                             <div class="meta">Request #@v.RequestId &middot; Quotation #@v.QuotationId</div>
                         </div>
-                        <span class="pill pill-off">Pending</span>
+                        <span class="of-wait @(overdue ? "overdue" : "")" title="Submitted @v.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")"> @waitText
+                        </span>
                     </div>
                     <div class="price my-2">@v.TotalPrice.ToString("N2")</div>
-                    <div class="meta mb-3">
-                        Supplier #@v.SupplierId &middot; Farmer #@v.FarmerId<br />
-                        Submitted @v.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
-                    </div>
-                    <div class="mt-auto d-flex gap-2">
+                    <dl class="of-mini">
+                        <div><dt>Supplier</dt><dd>#@v.SupplierId</dd></div>
+                        <div><dt>Farmer</dt><dd>#@v.FarmerId</dd></div>
+                        <div><dt>Submitted</dt><dd>@v.CreatedAt.ToLocalTime().ToString("dd MMM, HH:mm")</dd></div>
+                    </dl>
+                    @if (!string.IsNullOrWhiteSpace(v.SupplierNotes))
+                    {
+                        <p class="of-note">&ldquo;@v.SupplierNotes&rdquo;</p>
+                    }
+                    <div class="mt-auto d-flex gap-2 pt-2">
                         <a class="btn btn-success btn-sm flex-fill" asp-action="Decide" asp-route-id="@v.Id">Review</a>
                         <a class="btn btn-outline-secondary btn-sm" asp-action="Recommend"
                            asp-route-requestId="@v.RequestId" asp-route-farmerId="@v.FarmerId">Recommend</a>
@@ -43,4 +72,40 @@ else
             </div>
         }
     </div>
+    <div id="pendingNone" class="ac-card mt-3" hidden><div class="empty">No quotation matches your search.</div></div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const list = document.getElementById('pendingList');
+            if (!list) return;
+            const items = Array.from(list.querySelectorAll('.of-item'));
+            const search = document.getElementById('pendingSearch');
+            const sort = document.getElementById('pendingSort');
+            const none = document.getElementById('pendingNone');
+
+            function apply() {
+                const q = search.value.trim().toLowerCase();
+                let shown = 0;
+                items.forEach(el => {
+                    const match = !q || el.dataset.search.includes(q);
+                    el.hidden = !match;
+                    if (match) shown++;
+                });
+                none.hidden = shown !== 0;
+
+                const by = {
+                    oldest: (a, b) => a.dataset.created - b.dataset.created,
+                    newest: (a, b) => b.dataset.created - a.dataset.created,
+                    high: (a, b) => b.dataset.price - a.dataset.price,
+                    low: (a, b) => a.dataset.price - b.dataset.price
+                }[sort.value];
+                items.slice().sort(by).forEach(el => list.appendChild(el));
+            }
+
+            search.addEventListener('input', apply);
+            sort.addEventListener('change', apply);
+        })();
+    </script>
 }

@@ -1,26 +1,37 @@
 @model RegisterVm
 @{
     ViewData["Title"] = "Add user";
+    var roles = new[]
+    {
+        ("Farmer", "Posts supply requests and crop listings, compares verified quotations."),
+        ("Supplier", "Manages products, sends quotations and updates deliveries."),
+        ("Officer", "Verifies supplier prices and sends advice to farmers."),
+        ("Admin", "Manages users and watches the health of the platform.")
+    };
 }
 
-<div class="page-head">
-    <h1>Add user</h1>
-    <p>Create an account for any role, including another admin.</p>
+<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <h1>Add user</h1>
+        <p>Create an account for any role, including another admin.</p>
+    </div>
+    <a asp-action="Users" class="btn btn-outline-success">&larr; Back to users</a>
 </div>
 
-<div class="row">
-    <div class="col-lg-6">
-        <div class="ac-card ac-card-body">
-            <form asp-action="CreateUser" method="post">
+<form asp-action="CreateUser" method="post">
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="ac-card ac-card-body h-100">
+                <h2 class="h5 fw-bold mb-3">Account details</h2>
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
                 <div class="mb-3">
-                    <label asp-for="Name" class="form-label"></label>
-                    <input asp-for="Name" class="form-control" />
+                    <label asp-for="Name" class="form-label">Full name</label>
+                    <input asp-for="Name" class="form-control" placeholder="e.g. Kumar Selvan" />
                     <span asp-validation-for="Name" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
                     <label asp-for="Email" class="form-label"></label>
-                    <input asp-for="Email" class="form-control" />
+                    <input asp-for="Email" class="form-control" placeholder="name@example.com" />
                     <span asp-validation-for="Email" class="text-danger small"></span>
                 </div>
                 <div class="row">
@@ -28,6 +39,7 @@
                         <label asp-for="Password" class="form-label"></label>
                         <input asp-for="Password" class="form-control" autocomplete="new-password" />
                         <span asp-validation-for="Password" class="text-danger small"></span>
+                        <div class="form-text">At least 6 characters.</div>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label asp-for="ConfirmPassword" class="form-label"></label>
@@ -35,21 +47,30 @@
                         <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                     </div>
                 </div>
-                <div class="mb-3">
-                    <label asp-for="Role" class="form-label"></label>
-                    <select asp-for="Role" class="form-select">
-                        <option value="Farmer">Farmer</option>
-                        <option value="Supplier">Supplier</option>
-                        <option value="Officer">Officer</option>
-                        <option value="Admin">Admin</option>
-                    </select>
+                <div class="d-flex gap-2 mt-2">
+                    <button type="submit" class="btn btn-success px-4">Create user</button>
+                    <a asp-action="Users" class="btn btn-link">Cancel</a>
                 </div>
-                <button type="submit" class="btn btn-success">Create user</button>
-                <a asp-action="Users" class="btn btn-link">Cancel</a>
-            </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ac-card ac-card-body h-100">
+                <h2 class="h5 fw-bold mb-3">Role</h2>
+                <div class="ad-roles" role="radiogroup" aria-label="Role">
+                    @foreach (var (r, text) in roles)
+                    {
+                        <input type="radio" name="Role" id="role-@r" value="@r" checked="@(Model.Role == r)" />
+                        <label for="role-@r">
+                            <span class="pill pill-@r">@r</span>
+                            <small>@text</small>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="Role" class="text-danger small"></span>
+            </div>
         </div>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
