@@ -1,0 +1,44 @@
+﻿@model ClientApp.Models.DeliveryVm
+
+@{
+    ViewData["Title"] = "Add Delivery";
+}
+
+<h2>Add Delivery</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="card p-4 mt-3">
+    <form asp-action="Create" method="post">
+
+        <div class="mb-3">
+            <label asp-for="QuotationId" class="form-label"></label>
+            <input asp-for="QuotationId" type="number" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DeliveryLocation" class="form-label"></label>
+            <input asp-for="DeliveryLocation" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DeliveryDate" class="form-label"></label>
+            <input asp-for="DeliveryDate" type="date" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DeliveryStatus" class="form-label"></label>
+            <select asp-for="DeliveryStatus" class="form-select">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save Delivery</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

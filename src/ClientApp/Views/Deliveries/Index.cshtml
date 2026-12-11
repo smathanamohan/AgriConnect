@@ -1,0 +1,70 @@
+﻿@model List<ClientApp.Models.DeliveryVm>
+
+@{
+    ViewData["Title"] = "Deliveries";
+}
+
+<div class="supplier-module-banner"
+     style="background-image:url('/images/deliveries-banner.png')">
+    <h2>Deliveries</h2>
+    <p>Manage your supplier deliveries.</p>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Create" class="btn btn-success">Add Delivery</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success mt-3">@TempData["Success"]</div>
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger mt-3">@ViewBag.Error</div>
+}
+
+<div class="card p-3 mt-3">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Quotation ID</th>
+                    <th>Delivery Location</th>
+                    <th>Delivery Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.QuotationId</td>
+                        <td>@item.DeliveryLocation</td>
+                        <td>@item.DeliveryDate?.ToString("dd/MM/yyyy")</td>
+                        <td>@item.DeliveryStatus</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.DeliveryId"
+                               class="btn btn-sm btn-info">Details</a>
+                            <a asp-action="Edit" asp-route-id="@item.DeliveryId"
+                               class="btn btn-sm btn-warning">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@item.DeliveryId"
+                                  method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Delete this delivery?')">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p>No deliveries available.</p>
+    }
+</div>

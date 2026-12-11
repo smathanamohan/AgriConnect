@@ -1,0 +1,22 @@
+﻿@model ClientApp.Models.FarmerRequestVm
+
+@{
+    ViewData["Title"] = "Request Details";
+}
+
+<h2>Farmer Request Details</h2>
+
+<div class="card p-4 mt-3">
+    <p><strong>Farmer:</strong> @Model.FarmerName</p>
+    <p><strong>Product:</strong> @Model.ProductName</p>
+    <p><strong>Quantity:</strong> @Model.Quantity</p>
+    <p><strong>Delivery Location:</strong> @Model.DeliveryLocation</p>
+    <p><strong>Preferred Date:</strong> @Model.PreferredDate?.ToString("dd/MM/yyyy")</p>
+    <p><strong>Status:</strong> @Model.RequestStatus</p>
+
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.RequestId"
+           class="btn btn-success">Edit</a>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </div>
+</div>

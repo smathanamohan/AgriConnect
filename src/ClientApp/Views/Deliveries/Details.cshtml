@@ -1,0 +1,18 @@
+﻿@model ClientApp.Models.DeliveryVm
+
+@{
+    ViewData["Title"] = "Delivery Details";
+}
+
+<h2>Delivery Details</h2>
+
+<div class="card p-4 mt-3">
+    <p><strong>Quotation ID:</strong> @Model.QuotationId</p>
+    <p><strong>Location:</strong> @Model.DeliveryLocation</p>
+    <p><strong>Date:</strong> @Model.DeliveryDate?.ToString("dd/MM/yyyy")</p>
+    <p><strong>Status:</strong> @Model.DeliveryStatus</p>
+
+    <a asp-action="Edit" asp-route-id="@Model.DeliveryId"
+       class="btn btn-success">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</div>

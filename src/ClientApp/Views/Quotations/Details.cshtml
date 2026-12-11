@@ -1,0 +1,21 @@
+﻿@model ClientApp.Models.QuotationVm
+
+@{
+    ViewData["Title"] = "Quotation Details";
+}
+
+<h2>Quotation Details</h2>
+
+<div class="card p-4 mt-3">
+    <p><strong>Request ID:</strong> @Model.RequestId</p>
+    <p><strong>Supplier:</strong> @Model.SupplierName</p>
+    <p><strong>Product:</strong> @Model.ProductName</p>
+    <p><strong>Price:</strong> @Model.Price</p>
+    <p><strong>Available Quantity:</strong> @Model.AvailableQuantity</p>
+    <p><strong>Delivery Estimate:</strong> @Model.DeliveryEstimate</p>
+    <p><strong>Status:</strong> @Model.QuotationStatus</p>
+
+    <a asp-action="Edit" asp-route-id="@Model.QuotationId"
+       class="btn btn-success">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</div>

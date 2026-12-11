@@ -1,0 +1,62 @@
+﻿@{
+    var pageTitle = ViewData["Title"] ?? "Supplier Dashboard";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@pageTitle - AgriConnect Supplier</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/supplier.css" asp-append-version="true" />
+</head>
+<body>
+
+    <div class="supplier-layout">
+
+        <aside class="supplier-sidebar">
+            <div class="supplier-brand">
+                <h4>AgriConnect</h4>
+                <span>Supplier Panel</span>
+            </div>
+
+            <nav class="supplier-nav">
+                <a asp-controller="Supplier" asp-action="Index">Dashboard</a>
+                <a asp-controller="Products" asp-action="Index">Products</a>
+                <a asp-controller="FarmerRequests" asp-action="Index">Farmer Requests</a>
+                <a asp-controller="Quotations" asp-action="Index">Quotations</a>
+                <a asp-controller="Deliveries" asp-action="Index">Deliveries</a>
+                <a asp-controller="SupplierProfiles" asp-action="Index">Supplier Details</a>
+            </nav>
+
+            <div class="supplier-sidebar-bottom">
+                <a asp-controller="Home" asp-action="Index">Back to Home</a>
+            </div>
+        </aside>
+
+        <div class="supplier-main">
+
+            <header class="supplier-header">
+                <h5>@pageTitle</h5>
+                <span>Supplier</span>
+            </header>
+
+            <main class="supplier-content">
+                @RenderBody()
+            </main>
+
+            <footer class="supplier-footer">
+                AgriConnect Supplier Panel
+            </footer>
+
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

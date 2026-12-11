@@ -1,0 +1,24 @@
+﻿@model ClientApp.Models.SupplierProfileVm
+
+@{
+    ViewData["Title"] = "Supplier Details";
+}
+
+<h2>Supplier Details</h2>
+
+<div class="card p-4 mt-3">
+    <p><strong>Supplier Name:</strong> @Model.SupplierName</p>
+    <p><strong>Supplier Code:</strong> @Model.SupplierCode</p>
+    <p><strong>Business Name:</strong> @Model.BusinessName</p>
+    <p><strong>Business Type:</strong> @Model.BusinessType</p>
+    <p><strong>Business Address:</strong> @Model.BusinessAddress</p>
+    <p><strong>Phone:</strong> @Model.PhoneNumber</p>
+    <p><strong>Email:</strong> @Model.Email</p>
+    <p><strong>Contact Address:</strong> @Model.ContactAddress</p>
+
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.SupplierProfileId"
+           class="btn btn-success">Edit</a>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </div>
+</div>

@@ -1,0 +1,889 @@
+﻿@model ClientApp.Models.SupplierDashboardVm
+
+@{
+    ViewData["Title"] = "Supplier Dashboard";
+
+    var recentRequests = Model.RecentRequests
+        ?? new List<ClientApp.Models.FarmerRequestVm>();
+
+    var pendingCount = Model.PendingRequests;
+    var acceptedCount = Model.AcceptedRequests;
+    var rejectedCount = Model.RejectedRequests;
+
+    var totalRequests = pendingCount + acceptedCount + rejectedCount;
+
+    var maxCount = Math.Max(1,
+        Math.Max(pendingCount, Math.Max(acceptedCount, rejectedCount)));
+
+    var chartMax = Math.Max(5, (int)(Math.Ceiling(maxCount / 5.0) * 5));
+
+    var pendingHeight = pendingCount * 170.0 / chartMax;
+    var acceptedHeight = acceptedCount * 170.0 / chartMax;
+    var rejectedHeight = rejectedCount * 170.0 / chartMax;
+}
+
+<style>
+    .dashboard-page {
+        color: #263b32;
+    }
+
+    .welcome-banner {
+        min-height: 195px;
+        padding: 30px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        background-image: linear-gradient(90deg, rgba(0,48,29,.84), rgba(0,48,29,.12)), url('/images/dashboard-banner.png');
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        color: white;
+    }
+
+        .welcome-banner h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .welcome-banner p {
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .welcome-banner h6 {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+    .stat-card {
+        min-height: 115px;
+        border: 1px solid #9db9a2;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform .2s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card .card-body {
+            padding: 12px 15px;
+        }
+
+    .stat-products {
+        background: #d5ead3;
+        border-color: #8eb58e;
+    }
+
+    .stat-requests {
+        background: #d8e6f5;
+        border-color: #91afd2;
+    }
+
+    .stat-quotations {
+        background: #f2e5c9;
+        border-color: #d2b77f;
+    }
+
+    .stat-deliveries {
+        background: #e3d9ef;
+        border-color: #b19acb;
+    }
+
+    .stat-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #263b32;
+        margin-bottom: 6px;
+    }
+
+    .stat-number {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 6px;
+        color: #263b32 !important;
+    }
+
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 10px;
+        font-size: 21px;
+    }
+
+    .stat-products .stat-icon {
+        color: #176b3c;
+        background: #c1dfc0;
+    }
+
+    .stat-requests .stat-icon {
+        color: #245b91;
+        background: #c5d9ef;
+    }
+
+    .stat-quotations .stat-icon {
+        color: #93620e;
+        background: #ead6a9;
+    }
+
+    .stat-deliveries .stat-icon {
+        color: #68418e;
+        background: #d3c3e6;
+    }
+
+    .stat-link {
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .dashboard-panel {
+        background: #edf3ee;
+        border: 1px solid #d4dfd5;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 100%;
+        box-shadow: 0 2px 5px rgba(30,75,45,.03);
+    }
+
+    .panel-heading {
+        background: #087443;
+        color: #fff;
+        padding: 13px 17px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .panel-heading h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+            color: #fff;
+        }
+
+        .panel-heading a {
+            color: #fff;
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+    .panel-body {
+        padding: 17px;
+        background: #edf3ee;
+    }
+
+    .section-description {
+        color: #526b59;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    .quick-section {
+        border: 1px solid #c5ddca;
+        border-radius: 10px;
+        background: #e1efe3;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .quick-heading {
+        background: linear-gradient(110deg, #087443 0%, #168653 25%, #80b99a 48%, #d9eadc 68%, #fff 100%);
+        color: #fff;
+        padding: 12px 17px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .quick-heading h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+            color: #fff;
+        }
+
+        .quick-heading span {
+            font-size: 12px;
+            color: #315541;
+        }
+
+    .quick-body {
+        padding: 13px 18px;
+        background: #e1efe3;
+    }
+
+        .quick-body .row {
+            --bs-gutter-x: 1.5rem;
+        }
+
+    .quick-card {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 10px;
+        height: 80px;
+        min-height: 80px;
+        padding: 0;
+        border: 1px solid #c5d8c8;
+        border-radius: 9px;
+        overflow: hidden;
+        background: #e7f2e9;
+        color: #174b32;
+        text-decoration: none;
+        transition: background-color .2s;
+    }
+
+        .quick-card:hover {
+            background: #d5e9d9;
+            color: #064b36;
+        }
+
+    .quick-image {
+        flex: 0 0 60%;
+        height: 100%;
+        align-self: stretch;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .quick-card img {
+        width: 100%;
+        height: 208%;
+        object-fit: fill;
+        object-position: center;
+        position: relative;
+        top: -54%;
+        display: block;
+    }
+
+    .quick-card-content {
+        flex: 1;
+        align-self: center;
+        padding: 8px 5px;
+        min-width: 0;
+    }
+
+        .quick-card-content strong {
+            display: block;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .quick-card-content small {
+            display: block;
+            color: #64776a;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+    .quick-arrow {
+        display: none;
+    }
+
+    .table-responsive {
+        background: #edf3ee;
+        border: 1px solid #dce5dd;
+        border-radius: 8px;
+        overflow: auto;
+    }
+
+    .request-table {
+        margin-bottom: 0;
+        border-collapse: collapse;
+        border-color: #e0e8e1;
+        background: #edf3ee;
+    }
+
+        .request-table th,
+        .request-table td {
+            border: 1px solid #e0e8e1 !important;
+        }
+
+        .request-table th {
+            background: #e3ece4;
+            color: #244d32;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 12px 9px;
+            white-space: nowrap;
+        }
+
+        .request-table td {
+            background: #edf3ee;
+            color: #405b48;
+            font-size: 12px;
+            padding: 12px 9px;
+            vertical-align: middle;
+        }
+
+        .request-table tbody tr:hover td {
+            background: #e5eee6;
+        }
+
+    .status-label {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #fff0c5;
+        color: #805400;
+    }
+
+    .status-accepted {
+        background: #d9f1df;
+        color: #087443;
+    }
+
+    .status-rejected {
+        background: #f8dddd;
+        color: #a52b2b;
+    }
+
+    .status-other {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .analytics-chart {
+        display: flex;
+        height: 220px;
+        padding: 12px 10px 0;
+        margin-top: 8px;
+        background: #edf3ee;
+        border: 1px solid #dce5dd;
+        border-radius: 9px;
+    }
+
+    .chart-y-axis {
+        width: 32px;
+        height: 170px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: right;
+        padding-right: 7px;
+        font-size: 11px;
+        line-height: 1;
+        color: #526b59;
+        flex-shrink: 0;
+    }
+
+    .chart-area {
+        flex: 1;
+        height: 170px;
+        position: relative;
+        border-bottom: 1px solid #c8d8cb;
+        background: repeating-linear-gradient(to bottom, #c8d8cb 0px, #c8d8cb 1px, transparent 1px, transparent 34px);
+        display: flex;
+        justify-content: space-around;
+        align-items: end;
+    }
+
+    .chart-column {
+        width: 28%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .chart-value {
+        position: absolute;
+        bottom: calc(var(--bar-height) + 5px);
+        font-size: 12px;
+        font-weight: 700;
+        color: #263b32;
+    }
+
+    .chart-bar {
+        width: 38px;
+        max-width: 80%;
+        min-height: 0;
+        border-radius: 5px 5px 0 0;
+        position: absolute;
+        bottom: 0;
+    }
+
+    .pending-bar {
+        background: #eab83e;
+    }
+
+    .accepted-bar {
+        background: #198754;
+    }
+
+    .rejected-bar {
+        background: #dc5a5a;
+    }
+
+    .chart-label {
+        position: absolute;
+        top: calc(100% + 9px);
+        font-size: 11px;
+        color: #405b48;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .chart-legend {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 25px;
+        font-size: 11px;
+        color: #405b48;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .legend-color {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+    }
+
+    .chart-empty {
+        font-size: 13px;
+        color: #526b59;
+        text-align: center;
+        padding: 45px 5px;
+        background: #edf3ee;
+        border: 1px solid #dce5dd;
+        border-radius: 8px;
+    }
+
+    .analytics-summary {
+        background: transparent;
+        border: none;
+        margin-top: 18px;
+        padding: 0;
+    }
+
+    .summary-card {
+        background: #dcebdd;
+        border: 1px solid #8eae94;
+        border-radius: 9px;
+        padding: 17px 8px;
+        height: 100%;
+        box-shadow: 0 2px 4px rgba(30,75,45,.05);
+    }
+
+        .summary-card h4 {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #176b3c !important;
+        }
+
+        .summary-card small {
+            font-size: 12px;
+            color: #405b48;
+            font-weight: 600;
+        }
+
+    @@media (max-width: 768px) {
+        .welcome-banner {
+            min-height: 165px;
+            padding: 22px;
+        }
+
+            .welcome-banner h2 {
+                font-size: 22px;
+            }
+
+        .quick-card {
+            height: 80px;
+            min-height: 80px;
+            gap: 8px;
+        }
+
+        .quick-card-content {
+            padding: 8px 4px;
+        }
+
+        .panel-body {
+            padding: 12px;
+        }
+    }
+</style>
+
+<div class="dashboard-page">
+
+    <div class="welcome-banner">
+        <div>
+            <h2>Welcome to AgriConnect Supplier!</h2>
+            <p>
+                Manage your products, quotations and deliveries
+                efficiently with AgriConnect.
+            </p>
+            <h6>Better Agriculture - Brighter Tomorrow</h6>
+        </div>
+    </div>
+
+    <div class="row mb-2">
+
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card stat-products">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-title">Total Products</div>
+                            <div class="stat-number">@Model.TotalProducts</div>
+                        </div>
+                        <span class="stat-icon">
+                            <i class="bi bi-box-seam-fill"></i>
+                        </span>
+                    </div>
+                    <a asp-controller="Products" asp-action="Index"
+                       class="stat-link text-success">
+                        View Products <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card stat-requests">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-title">Farmer Requests</div>
+                            <div class="stat-number">@Model.TotalFarmerRequests</div>
+                        </div>
+                        <span class="stat-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </span>
+                    </div>
+                    <a asp-controller="FarmerRequests" asp-action="Index"
+                       class="stat-link text-primary">
+                        View Requests <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card stat-quotations">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-title">Total Quotations</div>
+                            <div class="stat-number">@Model.TotalQuotations</div>
+                        </div>
+                        <span class="stat-icon">
+                            <i class="bi bi-file-earmark-text-fill"></i>
+                        </span>
+                    </div>
+                    <a asp-controller="Quotations" asp-action="Index"
+                       class="stat-link text-warning">
+                        View Quotations <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="stat-card stat-deliveries">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-title">Total Deliveries</div>
+                            <div class="stat-number">@Model.TotalDeliveries</div>
+                        </div>
+                        <span class="stat-icon">
+                            <i class="bi bi-truck"></i>
+                        </span>
+                    </div>
+                    <a asp-controller="Deliveries" asp-action="Index"
+                       class="stat-link" style="color:#68418e;">
+                        View Deliveries <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="quick-section">
+        <div class="quick-heading">
+            <h5><i class="bi bi-lightning-fill me-2"></i>Quick Actions</h5>
+            <span>Go to all modules <i class="bi bi-arrow-right"></i></span>
+        </div>
+
+        <div class="quick-body">
+            <div class="row">
+
+                <div class="col-xl-3 col-md-6 mb-2">
+                    <a asp-controller="Products" asp-action="Create"
+                       class="quick-card">
+                        <div class="quick-image">
+                            <img src="~/images/products-banner.png" alt="Products" />
+                        </div>
+                        <div class="quick-card-content">
+                            <strong>Manage Products</strong>
+                            <small>Add or update products</small>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-2">
+                    <a asp-controller="FarmerRequests" asp-action="Index"
+                       class="quick-card">
+                        <div class="quick-image">
+                            <img src="~/images/farmer-requests-banner.png" alt="Farmer Requests" />
+                        </div>
+                        <div class="quick-card-content">
+                            <strong>View Farmer Requests</strong>
+                            <small>Check farmer requests</small>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-2">
+                    <a asp-controller="Quotations" asp-action="Create"
+                       class="quick-card">
+                        <div class="quick-image">
+                            <img src="~/images/quotations-banner.png" alt="Quotations" />
+                        </div>
+                        <div class="quick-card-content">
+                            <strong>Create Quotations</strong>
+                            <small>Send price quotations</small>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-2">
+                    <a asp-controller="Deliveries" asp-action="Index"
+                       class="quick-card">
+                        <div class="quick-image">
+                            <img src="~/images/deliveries-banner.png" alt="Deliveries" />
+                        </div>
+                        <div class="quick-card-content">
+                            <strong>Manage Deliveries</strong>
+                            <small>Track delivery status</small>
+                        </div>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-lg-7 mb-3">
+            <div class="dashboard-panel">
+
+                <div class="panel-heading">
+                    <h5>
+                        <i class="bi bi-clock-history me-2"></i>
+                        Recent Farmer Requests
+                    </h5>
+
+                    <a asp-controller="FarmerRequests" asp-action="Index">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="panel-body">
+                    <p class="section-description">
+                        Latest requests from farmers
+                    </p>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered request-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Farmer Name</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (recentRequests.Any())
+                                {
+                                    var number = 1;
+
+                                    foreach (var request in recentRequests)
+                                    {
+                                        var status = request.RequestStatus ?? "Unknown";
+
+                                        var statusClass = status.Equals("Pending", StringComparison.OrdinalIgnoreCase)
+                                            ? "status-pending"
+                                            : (status.Equals("Accepted", StringComparison.OrdinalIgnoreCase)
+                                                || status.Equals("Approved", StringComparison.OrdinalIgnoreCase))
+                                                ? "status-accepted"
+                                                : status.Equals("Rejected", StringComparison.OrdinalIgnoreCase)
+                                                    ? "status-rejected"
+                                                    : "status-other";
+
+                                        <tr>
+                                            <td>@number</td>
+                                            <td>@request.FarmerName</td>
+                                            <td>@request.ProductName</td>
+                                            <td>@request.Quantity</td>
+                                            <td>
+                                                @(request.PreferredDate?.ToString("MMM dd, yyyy") ?? "-")
+                                            </td>
+                                            <td>
+                                                <span class="status-label @statusClass">
+                                                    @status
+                                                </span>
+                                            </td>
+                                        </tr>
+
+                                        number++;
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            No farmer requests available.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 mb-3">
+            <div class="dashboard-panel">
+
+                <div class="panel-heading">
+                    <h5>
+                        <i class="bi bi-bar-chart-fill me-2"></i>
+                        Farmer Request Analytics
+                    </h5>
+                </div>
+
+                <div class="panel-body">
+
+                    <p class="section-description">
+                        Overall status of farmer requests
+                    </p>
+
+                    @if (totalRequests > 0)
+                    {
+                        <div class="analytics-chart">
+
+                            <div class="chart-y-axis">
+                                @for (var i = 5; i >= 0; i--)
+                                {
+                                    <span>@(chartMax * i / 5)</span>
+                                }
+                            </div>
+
+                            <div class="chart-area">
+
+                                <div class="chart-column">
+                                    <span class="chart-value"
+                                          style="--bar-height:@(pendingHeight)px;">
+                                        @pendingCount
+                                    </span>
+                                    <div class="chart-bar pending-bar"
+                                         style="height:@(pendingHeight)px;"></div>
+                                    <span class="chart-label">Pending</span>
+                                </div>
+
+                                <div class="chart-column">
+                                    <span class="chart-value"
+                                          style="--bar-height:@(acceptedHeight)px;">
+                                        @acceptedCount
+                                    </span>
+                                    <div class="chart-bar accepted-bar"
+                                         style="height:@(acceptedHeight)px;"></div>
+                                    <span class="chart-label">Accepted</span>
+                                </div>
+
+                                <div class="chart-column">
+                                    <span class="chart-value"
+                                          style="--bar-height:@(rejectedHeight)px;">
+                                        @rejectedCount
+                                    </span>
+                                    <div class="chart-bar rejected-bar"
+                                         style="height:@(rejectedHeight)px;"></div>
+                                    <span class="chart-label">Rejected</span>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-color" style="background:#eab83e;"></span>
+                                Pending
+                            </div>
+
+                            <div class="legend-item">
+                                <span class="legend-color" style="background:#198754;"></span>
+                                Accepted
+                            </div>
+
+                            <div class="legend-item">
+                                <span class="legend-color" style="background:#dc5a5a;"></span>
+                                Rejected
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="chart-empty">
+                            No farmer request data available.
+                        </div>
+                    }
+
+                    <div class="analytics-summary">
+                        <div class="row text-center">
+
+                            <div class="col-6">
+                                <div class="summary-card">
+                                    <h4>@Model.TotalProducts</h4>
+                                    <small>Products</small>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="summary-card">
+                                    <h4>@Model.TotalDeliveries</h4>
+                                    <small>Deliveries</small>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
