@@ -4,6 +4,10 @@ namespace ClientApp.Models
 {
     public class FarmerRequestVm
     {
+        public int RequestId { get; set; }
+
+        public string Status { get; set; } = "Pending";
+
         public int FarmerId { get; set; }
 
         [Required]

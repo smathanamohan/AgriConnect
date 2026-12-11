@@ -12,7 +12,11 @@
             <div class="card shadow-sm p-3">
                 <h5>Supply Requests</h5>
                 <p>Submit and manage your supply requests.</p>
-                <a href="#" class="btn btn-success">View Requests</a>
+                <a asp-controller="Farmer" asp-action="CreateRequest"
+                   class="btn btn-success">Create Request</a>
+
+                <a asp-controller="Farmer" asp-action="ViewRequests"
+                   class="btn btn-secondary mt-2">View Requests</a>
             </div>
         </div>
 
@@ -20,7 +24,11 @@
             <div class="card shadow-sm p-3">
                 <h5>Crop Listings</h5>
                 <p>Add and manage your crop listings.</p>
-                <a href="#" class="btn btn-success">View Crops</a>
+                <a asp-controller="Farmer" asp-action="CreateCrop"
+                   class="btn btn-success">Add Crop</a>
+
+                <a asp-controller="Farmer" asp-action="ViewCrops"
+                   class="btn btn-secondary mt-2">View Crops</a>
             </div>
         </div>
 
@@ -28,7 +36,8 @@
             <div class="card shadow-sm p-3">
                 <h5>My Orders</h5>
                 <p>View your confirmed orders.</p>
-                <a href="#" class="btn btn-success">View Orders</a>
+                <a asp-controller="Farmer" asp-action="ViewOrders"
+                   class="btn btn-success">View Orders</a>
             </div>
         </div>
 

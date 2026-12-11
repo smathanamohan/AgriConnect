@@ -238,5 +238,17 @@ namespace FarmerService.Controllers
                 order.DeliveryAddress
             });
         }
+
+
+        [HttpGet("orders/{farmerId}")]
+        public async Task<IActionResult> GetFarmerOrders(int farmerId)
+        {
+            var orders = await _context.Orders
+                .Where(o => o.FarmerId == farmerId)
+                .ToListAsync();
+
+            return Ok(orders);
+        }
+
     }
 }
