@@ -16,19 +16,33 @@
 
 @if (TempData["Success"] != null)
 {
-    <div class="alert alert-success mt-3">@TempData["Success"]</div>
+    <div class="alert alert-success mt-3">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger mt-3">
+        @TempData["Error"]
+    </div>
 }
 
 @if (ViewBag.Error != null)
 {
-    <div class="alert alert-danger mt-3">@ViewBag.Error</div>
+    <div class="alert alert-danger mt-3">
+        @ViewBag.Error
+    </div>
 }
 
 <div class="card p-3 mt-3">
+
     <div class="table-responsive">
         <table class="table table-hover">
+
             <thead>
                 <tr>
+                    <th>Delivery ID</th>
                     <th>Quotation ID</th>
                     <th>Delivery Location</th>
                     <th>Delivery Date</th>
@@ -36,30 +50,47 @@
                     <th>Actions</th>
                 </tr>
             </thead>
+
             <tbody>
                 @foreach (var item in Model)
                 {
                     <tr>
+                        <td>@item.DeliveryId</td>
                         <td>@item.QuotationId</td>
                         <td>@item.DeliveryLocation</td>
                         <td>@item.DeliveryDate?.ToString("dd/MM/yyyy")</td>
                         <td>@item.DeliveryStatus</td>
+
                         <td>
-                            <a asp-action="Details" asp-route-id="@item.DeliveryId"
-                               class="btn btn-sm btn-info">Details</a>
-                            <a asp-action="Edit" asp-route-id="@item.DeliveryId"
-                               class="btn btn-sm btn-warning">Edit</a>
-                            <form asp-action="Delete" asp-route-id="@item.DeliveryId"
-                                  method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-danger"
+                            <a asp-action="Details"
+                               asp-route-id="@item.DeliveryId"
+                               class="btn btn-sm btn-info">
+                                Details
+                            </a>
+
+                            <a asp-action="Edit"
+                               asp-route-id="@item.DeliveryId"
+                               class="btn btn-sm btn-warning">
+                                Edit
+                            </a>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@item.DeliveryId"
+                                  method="post"
+                                  class="d-inline">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-danger"
                                         onclick="return confirm('Delete this delivery?')">
                                     Delete
                                 </button>
+
                             </form>
                         </td>
                     </tr>
                 }
             </tbody>
+
         </table>
     </div>
 
@@ -67,4 +98,5 @@
     {
         <p>No deliveries available.</p>
     }
+
 </div>

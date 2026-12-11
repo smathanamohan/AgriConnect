@@ -15,12 +15,23 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Index()
         {
+            var role = HttpContext.Session.GetString("role");
+
+            if (role == null)
+                return RedirectToAction("Login", "Account");
+
+            if (!string.Equals(role, "Supplier",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             var model = new SupplierDashboardVm();
 
             var products = await _api.GetAsync<List<SupplierProductVm>>(
                 "/gateway/supplier/products");
 
-            var requests = await _api.GetAsync<List<FarmerRequestVm>>(
+            var requests = await _api.GetAsync<List<SupplierFarmerRequestVm>>(
                 "/gateway/supplier/farmerrequests");
 
             var quotations = await _api.GetAsync<List<QuotationVm>>(
@@ -30,7 +41,9 @@ namespace ClientApp.Controllers
                 "/gateway/supplier/deliveries");
 
             if (products.Ok && products.Data != null)
+            {
                 model.TotalProducts = products.Data.Count;
+            }
 
             if (requests.Ok && requests.Data != null)
             {
@@ -55,10 +68,14 @@ namespace ClientApp.Controllers
             }
 
             if (quotations.Ok && quotations.Data != null)
+            {
                 model.TotalQuotations = quotations.Data.Count;
+            }
 
             if (deliveries.Ok && deliveries.Data != null)
+            {
                 model.TotalDeliveries = deliveries.Data.Count;
+            }
 
             return View(model);
         }

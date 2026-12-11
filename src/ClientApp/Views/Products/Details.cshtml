@@ -4,33 +4,62 @@
     ViewData["Title"] = "Product Details";
 }
 
-<div class="container mt-4">
-    <h2>Product Details</h2>
+<div style="
+    min-height: 85vh;
+    padding: 35px 15px;
+    background-image: linear-gradient(rgba(240,248,240,0.05), rgba(240,248,240,0.05)), url('/images/create-product-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    ">
 
-    <div class="card p-4 mt-3">
-        <dl class="row">
-            <dt class="col-sm-3">Supplier Name</dt>
-            <dd class="col-sm-9">@Model.SupplierName</dd>
+    <div class="container">
 
-            <dt class="col-sm-3">Product Name</dt>
-            <dd class="col-sm-9">@Model.ProductName</dd>
+        <div class="card p-4 mx-auto" style="max-width: 750px;">
 
-            <dt class="col-sm-3">Category</dt>
-            <dd class="col-sm-9">@Model.Category</dd>
+            <h2 class="text-success mb-4">Product Details</h2>
 
-            <dt class="col-sm-3">Quantity</dt>
-            <dd class="col-sm-9">@Model.Quantity</dd>
+            <dl class="row">
 
-            <dt class="col-sm-3">Unit Price</dt>
-            <dd class="col-sm-9">@Model.UnitPrice</dd>
+                <dt class="col-sm-3">Product ID</dt>
+                <dd class="col-sm-9">@Model.ProductId</dd>
 
-            <dt class="col-sm-3">Description</dt>
-            <dd class="col-sm-9">@Model.Description</dd>
-        </dl>
+                <dt class="col-sm-3">Supplier Name</dt>
+                <dd class="col-sm-9">@Model.SupplierName</dd>
 
-        <div>
-            <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-success">Edit</a>
-            <a asp-action="Index" class="btn btn-secondary">Back</a>
+                <dt class="col-sm-3">Product Name</dt>
+                <dd class="col-sm-9">@Model.ProductName</dd>
+
+                <dt class="col-sm-3">Category</dt>
+                <dd class="col-sm-9">@Model.Category</dd>
+
+                <dt class="col-sm-3">Quantity</dt>
+                <dd class="col-sm-9">@Model.Quantity</dd>
+
+                <dt class="col-sm-3">Unit Price</dt>
+                <dd class="col-sm-9">@Model.UnitPrice</dd>
+
+                <dt class="col-sm-3">Description</dt>
+                <dd class="col-sm-9">@Model.Description</dd>
+
+            </dl>
+
+            <div class="mt-3">
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.ProductId"
+                   class="btn btn-success">
+                    Edit
+                </a>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Back
+                </a>
+
+            </div>
+
         </div>
+
     </div>
+
 </div>

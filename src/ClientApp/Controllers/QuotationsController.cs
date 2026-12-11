@@ -13,8 +13,38 @@ namespace ClientApp.Controllers
             _api = api;
         }
 
+        private bool IsSupplier()
+        {
+            var role = HttpContext.Session.GetString("role");
+
+            if (string.IsNullOrEmpty(role))
+            {
+                return false;
+            }
+
+            return string.Equals(
+                role, "Supplier",
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        private IActionResult CheckSupplier()
+        {
+            var role = HttpContext.Session.GetString("role");
+
+            if (string.IsNullOrEmpty(role))
+                return RedirectToAction("Login", "Account");
+
+            if (!IsSupplier())
+                return RedirectToAction("Index", "Home");
+
+            return null!;
+        }
+
         public async Task<IActionResult> Index()
         {
+            var access = CheckSupplier();
+            if (access != null) return access;
+
             var result = await _api.GetAsync<List<QuotationVm>>(
                 "/gateway/supplier/quotations");
 
@@ -27,11 +57,20 @@ namespace ClientApp.Controllers
             return View(result.Data ?? new List<QuotationVm>());
         }
 
-        public IActionResult Create() => View();
+        public IActionResult Create()
+        {
+            var access = CheckSupplier();
+            if (access != null) return access;
+
+            return View();
+        }
 
         [HttpPost]
         public async Task<IActionResult> Create(QuotationVm model)
         {
+            var access = CheckSupplier();
+            if (access != null) return access;
+
             if (!ModelState.IsValid)
                 return View(model);
 
@@ -50,6 +89,9 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
+            var access = CheckSupplier();
+            if (access != null) return access;
+
             var result = await _api.GetAsync<QuotationVm>(
                 $"/gateway/supplier/quotations/{id}");
 
@@ -61,6 +103,9 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
+            var access = CheckSupplier();
+            if (access != null) return access;
+
             var result = await _api.GetAsync<QuotationVm>(
                 $"/gateway/supplier/quotations/{id}");
 
@@ -73,6 +118,9 @@ namespace ClientApp.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(int id, QuotationVm model)
         {
+            var access = CheckSupplier();
+            if (access != null) return access;
+
             if (id != model.QuotationId)
                 return BadRequest();
 
@@ -95,6 +143,9 @@ namespace ClientApp.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
+            var access = CheckSupplier();
+            if (access != null) return access;
+
             var result = await _api.DeleteAsync(
                 $"/gateway/supplier/quotations/{id}");
 

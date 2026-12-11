@@ -1,30 +1,19 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace ClientApp.Models
+﻿namespace ClientApp.Models
 {
-    public class FarmerRequestVm
+    public class SupplierFarmerRequestVm
     {
         public int RequestId { get; set; }
 
-        public string Status { get; set; } = "Pending";
+        public string FarmerName { get; set; } = "";
 
-        public int FarmerId { get; set; }
+        public string ProductName { get; set; } = "";
 
-        [Required]
-        public string ItemName { get; set; } = "";
-
-        [Required]
-        [Range(1, int.MaxValue)]
         public int Quantity { get; set; }
 
-        [Required]
-        public string Unit { get; set; } = "";
+        public string? DeliveryLocation { get; set; }
 
-        [Required]
-        public string DeliveryLocation { get; set; } = "";
+        public DateTime? PreferredDate { get; set; }
 
-        [Required]
-        [DataType(DataType.Date)]
-        public DateTime PreferredDate { get; set; }
+        public string? RequestStatus { get; set; }
     }
 }

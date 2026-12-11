@@ -1,4 +1,4 @@
-﻿@model List<ClientApp.Models.FarmerRequestVm>
+﻿@model List<ClientApp.Models.SupplierFarmerRequestVm>
 
 @{
     ViewData["Title"] = "Farmer Requests";
@@ -12,12 +12,16 @@
 
 @if (TempData["Success"] != null)
 {
-    <div class="alert alert-success mt-3">@TempData["Success"]</div>
+    <div class="alert alert-success mt-3">
+        @TempData["Success"]
+    </div>
 }
 
 @if (ViewBag.Error != null)
 {
-    <div class="alert alert-danger mt-3">@ViewBag.Error</div>
+    <div class="alert alert-danger mt-3">
+        @ViewBag.Error
+    </div>
 }
 
 <div class="card p-3 mt-4">
@@ -34,6 +38,7 @@
                     <th>Action</th>
                 </tr>
             </thead>
+
             <tbody>
                 @foreach (var item in Model)
                 {
@@ -45,9 +50,12 @@
                         <td>@item.PreferredDate?.ToString("dd/MM/yyyy")</td>
                         <td>@item.RequestStatus</td>
                         <td>
-                            <a asp-action="Details" asp-route-id="@item.RequestId"
+                            <a asp-action="Details"
+                               asp-route-id="@item.RequestId"
                                class="btn btn-sm btn-info">Details</a>
-                            <a asp-action="Edit" asp-route-id="@item.RequestId"
+
+                            <a asp-action="Edit"
+                               asp-route-id="@item.RequestId"
                                class="btn btn-sm btn-warning">Edit</a>
                         </td>
                     </tr>

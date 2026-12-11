@@ -13,8 +13,24 @@ namespace ClientApp.Controllers
             _api = api;
         }
 
+        private IActionResult? CheckSupplier()
+        {
+            var role = HttpContext.Session.GetString("role");
+
+            if (string.IsNullOrEmpty(role))
+                return RedirectToAction("Login", "Account");
+
+            if (!role.Equals("Supplier", StringComparison.OrdinalIgnoreCase))
+                return RedirectToAction("Index", "Home");
+
+            return null;
+        }
+
         public async Task<IActionResult> Index()
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             var result = await _api.GetAsync<List<SupplierProductVm>>(
                 "/gateway/supplier/products");
 
@@ -27,11 +43,20 @@ namespace ClientApp.Controllers
             return View(result.Data ?? new List<SupplierProductVm>());
         }
 
-        public IActionResult Create() => View();
+        public IActionResult Create()
+        {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
+            return View();
+        }
 
         [HttpPost]
         public async Task<IActionResult> Create(SupplierProductVm model)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             if (!ModelState.IsValid)
                 return View(model);
 
@@ -50,6 +75,9 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             var result = await _api.GetAsync<SupplierProductVm>(
                 $"/gateway/supplier/products/{id}");
 
@@ -61,6 +89,9 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             var result = await _api.GetAsync<SupplierProductVm>(
                 $"/gateway/supplier/products/{id}");
 
@@ -73,6 +104,9 @@ namespace ClientApp.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(int id, SupplierProductVm model)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             if (id != model.ProductId)
                 return BadRequest();
 
@@ -94,6 +128,9 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Delete(int id)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             var result = await _api.GetAsync<SupplierProductVm>(
                 $"/gateway/supplier/products/{id}");
 
@@ -106,6 +143,9 @@ namespace ClientApp.Controllers
         [HttpPost, ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             var result = await _api.DeleteAsync(
                 $"/gateway/supplier/products/{id}");
 

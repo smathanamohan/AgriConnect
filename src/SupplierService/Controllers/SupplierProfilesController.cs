@@ -22,6 +22,7 @@ namespace SupplierService.Controllers
         public async Task<IActionResult> GetProfiles()
         {
             var profiles = await _context.SupplierProfiles.ToListAsync();
+
             return Ok(profiles);
         }
 
@@ -39,7 +40,11 @@ namespace SupplierService.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateProfile(SupplierProfile profile)
         {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             _context.SupplierProfiles.Add(profile);
+
             await _context.SaveChangesAsync();
 
             return Ok(profile);
@@ -51,10 +56,26 @@ namespace SupplierService.Controllers
             if (id != profile.SupplierProfileId)
                 return BadRequest();
 
-            _context.Entry(profile).State = EntityState.Modified;
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var existingProfile = await _context.SupplierProfiles.FindAsync(id);
+
+            if (existingProfile == null)
+                return NotFound();
+
+            existingProfile.SupplierName = profile.SupplierName;
+            existingProfile.SupplierCode = profile.SupplierCode;
+            existingProfile.BusinessName = profile.BusinessName;
+            existingProfile.BusinessType = profile.BusinessType;
+            existingProfile.BusinessAddress = profile.BusinessAddress;
+            existingProfile.PhoneNumber = profile.PhoneNumber;
+            existingProfile.Email = profile.Email;
+            existingProfile.ContactAddress = profile.ContactAddress;
+
             await _context.SaveChangesAsync();
 
-            return Ok(profile);
+            return Ok(existingProfile);
         }
 
         [HttpDelete("{id}")]
@@ -66,6 +87,7 @@ namespace SupplierService.Controllers
                 return NotFound();
 
             _context.SupplierProfiles.Remove(profile);
+
             await _context.SaveChangesAsync();
 
             return Ok();

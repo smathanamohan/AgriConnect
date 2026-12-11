@@ -15,21 +15,21 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var result = await _api.GetAsync<List<FarmerRequestVm>>(
+            var result = await _api.GetAsync<List<SupplierFarmerRequestVm>>(
                 "/gateway/supplier/farmerrequests");
 
             if (!result.Ok)
             {
                 ViewBag.Error = result.Error;
-                return View(new List<FarmerRequestVm>());
+                return View(new List<SupplierFarmerRequestVm>());
             }
 
-            return View(result.Data ?? new List<FarmerRequestVm>());
+            return View(result.Data ?? new List<SupplierFarmerRequestVm>());
         }
 
         public async Task<IActionResult> Details(int id)
         {
-            var result = await _api.GetAsync<FarmerRequestVm>(
+            var result = await _api.GetAsync<SupplierFarmerRequestVm>(
                 $"/gateway/supplier/farmerrequests/{id}");
 
             if (!result.Ok || result.Data == null)
@@ -40,7 +40,7 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
-            var result = await _api.GetAsync<FarmerRequestVm>(
+            var result = await _api.GetAsync<SupplierFarmerRequestVm>(
                 $"/gateway/supplier/farmerrequests/{id}");
 
             if (!result.Ok || result.Data == null)
@@ -50,7 +50,8 @@ namespace ClientApp.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, FarmerRequestVm model)
+        public async Task<IActionResult> Edit(
+            int id, SupplierFarmerRequestVm model)
         {
             if (id != model.RequestId)
                 return BadRequest();
@@ -58,7 +59,7 @@ namespace ClientApp.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var result = await _api.PutAsync<FarmerRequestVm>(
+            var result = await _api.PutAsync<SupplierFarmerRequestVm>(
                 $"/gateway/supplier/farmerrequests/{id}", model);
 
             if (!result.Ok)

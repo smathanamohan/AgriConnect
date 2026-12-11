@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
 using ClientApp.Models;
 using ClientApp.Services;
 
@@ -13,8 +14,24 @@ namespace ClientApp.Controllers
             _api = api;
         }
 
+        private IActionResult? CheckSupplier()
+        {
+            var role = HttpContext.Session.GetString("role");
+
+            if (string.IsNullOrEmpty(role))
+                return RedirectToAction("Login", "Account");
+
+            if (!role.Equals("Supplier", StringComparison.OrdinalIgnoreCase))
+                return RedirectToAction("Index", "Home");
+
+            return null;
+        }
+
         public async Task<IActionResult> Index()
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             var result = await _api.GetAsync<List<SupplierProfileVm>>(
                 "/gateway/supplier/supplierprofiles");
 
@@ -27,11 +44,20 @@ namespace ClientApp.Controllers
             return View(result.Data ?? new List<SupplierProfileVm>());
         }
 
-        public IActionResult Create() => View();
+        public IActionResult Create()
+        {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
+            return View();
+        }
 
         [HttpPost]
         public async Task<IActionResult> Create(SupplierProfileVm model)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             if (!ModelState.IsValid)
                 return View(model);
 
@@ -50,6 +76,9 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             var result = await _api.GetAsync<SupplierProfileVm>(
                 $"/gateway/supplier/supplierprofiles/{id}");
 
@@ -61,6 +90,9 @@ namespace ClientApp.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             var result = await _api.GetAsync<SupplierProfileVm>(
                 $"/gateway/supplier/supplierprofiles/{id}");
 
@@ -73,6 +105,9 @@ namespace ClientApp.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(int id, SupplierProfileVm model)
         {
+            var check = CheckSupplier();
+            if (check != null) return check;
+
             if (id != model.SupplierProfileId)
                 return BadRequest();
 
