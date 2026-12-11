@@ -3,8 +3,13 @@
     ViewData["Title"] = "Users";
     string? role = ViewBag.Role;
     string? status = ViewBag.Status;
+    string? search = ViewBag.Search;
     int? myId = ViewBag.MyId;
     var active = Model.Count(u => u.IsActive);
+    var filtered = !string.IsNullOrWhiteSpace(role) || !string.IsNullOrWhiteSpace(status) || !string.IsNullOrWhiteSpace(search);
+    var roleColors = new Dictionary<string, string> { ["Farmer"] = "#16a34a", ["Supplier"] = "#0e7490", ["Officer"] = "#f59e0b", ["Admin"] = "#7c3aed" };
+    string RoleColor(string r) => roleColors.FirstOrDefault(x => x.Key.Equals(r, StringComparison.OrdinalIgnoreCase)).Value ?? "#9ca3af";
+    string RoleClass(string r) => r.Length == 0 ? r : char.ToUpper(r[0]) + r[1..].ToLower();
 }
 
 <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
@@ -16,65 +21,85 @@
 </div>
 
 <div class="row g-3 mb-3">
-    <div class="col-6 col-md-3"><div class="ac-card stat-card stat-accent"><div class="stat-value">@Model.Count</div><div class="stat-label">Shown</div></div></div>
-    <div class="col-6 col-md-3"><div class="ac-card stat-card stat-accent blue"><div class="stat-value">@active</div><div class="stat-label">Active</div></div></div>
-    <div class="col-6 col-md-3"><div class="ac-card stat-card stat-accent mute"><div class="stat-value">@(Model.Count - active)</div><div class="stat-label">Inactive</div></div></div>
-    <div class="col-6 col-md-3"><div class="ac-card stat-card stat-accent warn"><div class="stat-value">@Model.Count(u => u.Role == "Officer")</div><div class="stat-label">Officers</div></div></div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi ok">
+            <span class="of-kpi-value">@Model.Count</span>
+            <span class="of-kpi-label">@(filtered ? "Matching" : "All users")</span>
+            <span class="of-kpi-note">@(filtered ? "With your filters" : "Every role")</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi info">
+            <span class="of-kpi-value">@active</span>
+            <span class="of-kpi-label">Active</span>
+            <span class="of-kpi-note">Can sign in</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi mute">
+            <span class="of-kpi-value">@(Model.Count - active)</span>
+            <span class="of-kpi-label">Inactive</span>
+            <span class="of-kpi-note">Sign-in blocked</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi warn">
+            <span class="of-kpi-value">@Model.Count(u => u.Role.Equals("Officer", StringComparison.OrdinalIgnoreCase))</span>
+            <span class="of-kpi-label">Officers</span>
+            <span class="of-kpi-note">Verify prices</span>
+        </div>
+    </div>
 </div>
 
-<div class="ac-card ac-card-body mb-3">
-    <form method="get" class="row g-2">
-        <div class="col-md-5">
-            <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search name or email" />
-        </div>
-        <div class="col-md-3">
-            <select name="role" class="form-select">
-                <option value="">All roles</option>
-                @foreach (var r in new[] { "Farmer", "Supplier", "Officer", "Admin" })
-                {
-                    <option value="@r" selected="@(role == r)">@r</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-2">
-            <select name="status" class="form-select">
-                <option value="">Any status</option>
-                <option value="active" selected="@(status == "active")">Active</option>
-                <option value="inactive" selected="@(status == "inactive")">Inactive</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <button class="btn btn-outline-success w-100" type="submit">Filter</button>
-        </div>
-    </form>
-</div>
+<form method="get" class="ac-card of-toolbar mb-3">
+    <label class="of-search">
+        <input name="search" value="@search" type="search" placeholder="Search name or email" aria-label="Search name or email" />
+    </label>
+    <select name="role" class="form-select" aria-label="Role">
+        <option value="">All roles</option>
+        @foreach (var r in new[] { "Farmer", "Supplier", "Officer", "Admin" })
+        {
+            <option value="@r" selected="@(role == r)">@r</option>
+        }
+    </select>
+    <select name="status" class="form-select" aria-label="Status">
+        <option value="">Any status</option>
+        <option value="active" selected="@(status == "active")">Active</option>
+        <option value="inactive" selected="@(status == "inactive")">Inactive</option>
+    </select>
+    <button class="btn btn-success" type="submit">Filter</button>
+    @if (filtered)
+    {
+        <a class="btn btn-link" asp-action="Users">Clear</a>
+    }
+</form>
 
 <div class="ac-card overflow-hidden">
     <div class="table-responsive">
-        <table class="table ac-table">
+        <table class="table ac-table mb-0">
             <thead>
-                <tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr>
+                <tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th class="text-end">Actions</th></tr>
             </thead>
             <tbody>
             @foreach (var u in Model)
             {
-                <tr>
+                <tr class="@(u.IsActive ? "" : "ad-inactive")">
                     <td>
                         <div class="d-flex align-items-center gap-3">
-                            <span class="avatar lg">@(u.Name.Length > 0 ? u.Name.Substring(0, 1).ToUpper() : "?")</span>
+                            <span class="ad-avatar" style="--c:@RoleColor(u.Role)">@(u.Name.Length > 0 ? u.Name.Substring(0, 1).ToUpper() : "?")</span>
                             <div>
-                                <div class="fw-semibold">@u.Name</div>
+                                <div class="fw-semibold">@u.Name @if (u.Id == myId) { <span class="pill pill-on ms-1">You</span> }</div>
                                 <div class="text-muted small">@u.Email</div>
                             </div>
                         </div>
                     </td>
-                    <td><span class="pill pill-@u.Role">@u.Role</span></td>
+                    <td><span class="pill pill-@RoleClass(u.Role)">@RoleClass(u.Role)</span></td>
                     <td>
                         @if (u.IsActive) { <span><span class="dot dot-on"></span>Active</span> }
                         else { <span class="text-muted"><span class="dot dot-off"></span>Inactive</span> }
                     </td>
-                    <td class="text-muted">@u.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
-                    <td class="text-end">
+                    <td class="text-muted text-nowrap">@u.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                    <td class="text-end text-nowrap">
                         @if (u.Id != myId)
                         {
                             <form asp-action="SetStatus" method="post" class="d-inline">
@@ -85,14 +110,14 @@
                                 </button>
                             </form>
                             <form asp-action="Delete" method="post" class="d-inline"
-                                  onsubmit="return confirm('Delete this user permanently?');">
+                                  onsubmit="return confirm('Delete this user permanently? This cannot be undone.');">
                                 <input type="hidden" name="id" value="@u.Id" />
                                 <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
                             </form>
                         }
                         else
                         {
-                            <span class="pill pill-on">You</span>
+                            <span class="text-muted small">Your account</span>
                         }
                     </td>
                 </tr>
@@ -102,6 +127,8 @@
     </div>
     @if (Model.Count == 0)
     {
-        <div class="empty">No users match your filters.</div>
+        <div class="empty">
+            No users match your filters.
+        </div>
     }
 </div>

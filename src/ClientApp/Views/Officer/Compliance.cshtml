@@ -15,9 +15,27 @@
 else
 {
     <div class="row g-3 mb-4">
-        <div class="col-md-4"><div class="ac-card stat-card stat-accent warn"><div class="stat-value">@Model.Suppliers.Count(s => s.Flagged)</div><div class="stat-label">Suppliers flagged</div></div></div>
-        <div class="col-md-4"><div class="ac-card stat-card stat-accent blue"><div class="stat-value">@Model.Overdue.Count</div><div class="stat-label">Waiting over @Model.OverdueHours h</div></div></div>
-        <div class="col-md-4"><div class="ac-card stat-card stat-accent mute"><div class="stat-value">@Model.PriceAlerts.Count</div><div class="stat-label">Price alerts</div></div></div>
+        <div class="col-md-4">
+            <div class="of-kpi bad">
+                <span class="of-kpi-value">@Model.Suppliers.Count(s => s.Flagged)</span>
+                <span class="of-kpi-label">Suppliers flagged</span>
+                <span class="of-kpi-note">50% or more rejected</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="of-kpi warn">
+                <span class="of-kpi-value">@Model.Overdue.Count</span>
+                <span class="of-kpi-label">Overdue reviews</span>
+                <span class="of-kpi-note">Waiting over @Model.OverdueHours h</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="of-kpi info">
+                <span class="of-kpi-value">@Model.PriceAlerts.Count</span>
+                <span class="of-kpi-label">Price alerts</span>
+                <span class="of-kpi-note">Over 30% above average</span>
+            </div>
+        </div>
     </div>
 
     <div class="ac-card ac-card-body mb-3">
@@ -43,7 +61,7 @@ else
                             <td>@s.Pending</td>
                             <td style="min-width:150px">
                                 <div class="d-flex align-items-center gap-2">
-                                    <div class="bar-track flex-fill"><div class="bar-fill" style="width:@(s.RejectionRate.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+                                    <div class="bar-track flex-fill"><div class="bar-fill of-bar-bad" style="width:@(s.RejectionRate.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
                                     <span class="small">@s.RejectionRate.ToString("0.#")%</span>
                                 </div>
                             </td>

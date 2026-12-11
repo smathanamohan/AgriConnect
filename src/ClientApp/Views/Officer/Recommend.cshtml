@@ -8,35 +8,58 @@
     <p>Send advice to a farmer about a supply request.</p>
 </div>
 
-<div class="row">
-    <div class="col-lg-6">
+<div class="row g-3">
+    <div class="col-lg-7">
         <div class="ac-card ac-card-body">
             <form asp-action="Recommend" method="post">
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label asp-for="RequestId" class="form-label">Supply request id</label>
-                        <input asp-for="RequestId" class="form-control" />
+                        <label asp-for="RequestId" class="form-label">Supply request ID</label>
+                        <input asp-for="RequestId" class="form-control" min="1" />
                         <span asp-validation-for="RequestId" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label asp-for="FarmerId" class="form-label">Farmer id</label>
-                        <input asp-for="FarmerId" class="form-control" />
+                        <label asp-for="FarmerId" class="form-label">Farmer ID</label>
+                        <input asp-for="FarmerId" class="form-control" min="1" />
                         <span asp-validation-for="FarmerId" class="text-danger small"></span>
                     </div>
                 </div>
-                <div class="mb-3">
-                    <label asp-for="Message" class="form-label"></label>
-                    <textarea asp-for="Message" class="form-control" rows="5"></textarea>
-                    <span asp-validation-for="Message" class="text-danger small"></span>
+                <div class="mb-1 d-flex justify-content-between align-items-end">
+                    <label asp-for="Message" class="form-label mb-0"></label>
+                    <span class="small text-muted"><span id="msgCount">0</span>/1000</span>
                 </div>
-                <button type="submit" class="btn btn-success">Send recommendation</button>
-                <a asp-action="Pending" class="btn btn-link">Cancel</a>
+                <textarea asp-for="Message" class="form-control" rows="6" maxlength="1000"
+                          placeholder="For example: Compare at least two approved quotations before you confirm the order."></textarea>
+                <span asp-validation-for="Message" class="text-danger small"></span>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-success px-4">Send recommendation</button>
+                    <a asp-action="Pending" class="btn btn-link">Cancel</a>
+                </div>
             </form>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="ac-card ac-card-body of-tips">
+            <h2 class="h5 fw-bold mb-3">Writing good advice</h2>
+            <ul>
+                <li>Keep it short and practical: one clear action.</li>
+                <li>Mention the item and why the advice matters.</li>
+                <li>Do not share another supplier's private details.</li>
+            </ul>
+            <a asp-action="Recommendations" class="of-link">See what you have sent &rarr;</a>
         </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const m = document.getElementById('Message'), c = document.getElementById('msgCount');
+            if (!m) return;
+            const u = () => c.textContent = m.value.length;
+            m.addEventListener('input', u); u();
+        })();
+    </script>
 }

@@ -2,28 +2,86 @@
 @{
     ViewData["Title"] = "Admin dashboard";
     var name = Context.Session.GetString("name");
+    var now = DateTime.Now;
+    var greeting = now.Hour < 12 ? "Good morning" : now.Hour < 17 ? "Good afternoon" : "Good evening";
     var a = Model.Analytics;
     var m = Model.Monitoring;
     var online = m?.Services.Count(s => s.Online) ?? 0;
     var totalSvc = m?.Services.Count ?? 0;
+    var offline = m?.Services.Where(s => !s.Online).Select(s => s.Service).ToList() ?? new List<string>();
+    var dbDown = m is not null && !m.DatabaseOnline;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var roleColors = new Dictionary<string, string> { ["Farmer"] = "#16a34a", ["Supplier"] = "#0e7490", ["Officer"] = "#f59e0b", ["Admin"] = "#7c3aed" };
+    string RoleColor(string r) => roleColors.FirstOrDefault(x => x.Key.Equals(r, StringComparison.OrdinalIgnoreCase)).Value ?? "#9ca3af";
+    string RoleClass(string r) => r.Length == 0 ? r : char.ToUpper(r[0]) + r[1..].ToLower();
 }
 
-<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+<section class="of-hero of-hero-admin">
     <div>
-        <h1>Hello, @name</h1>
-        <p>Platform overview: users, activity and service health.</p>
+        <div class="of-hero-date">@now.ToString("dddd, d MMMM yyyy")</div>
+        <h1>@greeting, @name</h1>
+        <p>Platform overview: users, activity and the health of every service.</p>
     </div>
-    <div class="d-flex gap-2">
-        <a class="btn btn-success" asp-action="CreateUser">+ Add user</a>
-        <a class="btn btn-outline-success" asp-action="Users">Manage users</a>
+    <div class="of-hero-actions">
+        <a class="btn btn-lime" asp-action="CreateUser">+ Add user</a>
+        <a class="btn btn-glass" asp-action="Users">Manage users</a>
     </div>
-</div>
+</section>
+
+@if (m is null)
+{
+    <a asp-action="Monitoring" class="of-attention">
+        <span><strong>Service health is not available.</strong> The monitoring check did not answer.</span>
+        <span class="of-attention-go">Open monitoring &rarr;</span>
+    </a>
+}
+else if (offline.Count > 0 || dbDown)
+{
+    <a asp-action="Monitoring" class="of-attention danger">
+        <span>
+            <strong>@(offline.Count + (dbDown ? 1 : 0)) @(offline.Count + (dbDown ? 1 : 0) == 1 ? "part is" : "parts are") offline:</strong>
+            @string.Join(", ", offline.Select(s => s + " service").Concat(dbDown ? new[] { "Admin database" } : Array.Empty<string>())).
+        </span>
+        <span class="of-attention-go">Check now &rarr;</span>
+    </a>
+}
+else
+{
+    <a asp-action="Monitoring" class="of-attention okay">
+        <span><strong>All systems running.</strong> @totalSvc services and the database answered.</span>
+        <span class="of-attention-go">Details &rarr;</span>
+    </a>
+}
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent"><div class="stat-value">@(a?.TotalUsers ?? 0)</div><div class="stat-label">Total users</div></div></div>
-    <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent blue"><div class="stat-value">@(a?.ActiveUsers ?? 0)</div><div class="stat-label">Active</div></div></div>
-    <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent mute"><div class="stat-value">@(a?.InactiveUsers ?? 0)</div><div class="stat-label">Inactive</div></div></div>
-    <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent @(online == totalSvc && totalSvc > 0 ? "" : "warn")"><div class="stat-value">@online / @totalSvc</div><div class="stat-label">Services online</div></div></div>
+    <div class="col-6 col-xl-3">
+        <a asp-action="Users" class="of-kpi ok">
+            <span class="of-kpi-value">@(a?.TotalUsers ?? 0)</span>
+            <span class="of-kpi-label">Total users</span>
+            <span class="of-kpi-note">All four roles</span>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-action="Users" asp-route-status="active" class="of-kpi info">
+            <span class="of-kpi-value">@(a?.ActiveUsers ?? 0)</span>
+            <span class="of-kpi-label">Active</span>
+            <span class="of-kpi-note">Can sign in</span>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-action="Users" asp-route-status="inactive" class="of-kpi mute">
+            <span class="of-kpi-value">@(a?.InactiveUsers ?? 0)</span>
+            <span class="of-kpi-label">Inactive</span>
+            <span class="of-kpi-note">Sign-in blocked</span>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a asp-action="Monitoring" class="of-kpi @(m is not null && online == totalSvc && !dbDown ? "ok" : "bad")">
+            <span class="of-kpi-value">@online<small>/@totalSvc</small></span>
+            <span class="of-kpi-label">Services online</span>
+            <span class="of-kpi-note">Live check</span>
+        </a>
+    </div>
 </div>
 
 <div class="row g-3">
@@ -31,7 +89,7 @@
         <div class="ac-card ac-card-body h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="h5 fw-bold m-0">Service health</h2>
-                <a asp-action="Monitoring" class="small">Details</a>
+                <a asp-action="Monitoring" class="of-link">Details &rarr;</a>
             </div>
             @if (m is null)
             {
@@ -39,20 +97,20 @@
             }
             else
             {
-                <div class="d-flex justify-content-between py-2 border-bottom">
-                    <span>API Gateway</span><span class="pill pill-on">Online</span>
-                </div>
-                <div class="d-flex justify-content-between py-2 border-bottom">
-                    <span>Admin database</span>
-                    @if (m.DatabaseOnline) { <span class="pill pill-on">Online</span> } else { <span class="pill pill-bad">Offline</span> }
-                </div>
-                foreach (var s in m.Services)
-                {
-                    <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span>@s.Service service <span class="text-muted small">@s.ResponseMs ms</span></span>
-                        @if (s.Online) { <span class="pill pill-on">Online</span> } else { <span class="pill pill-bad">Offline</span> }
-                    </div>
-                }
+                <ul class="ad-health">
+                    <li><span class="dot dot-on"></span>API Gateway<span class="ad-ms">serving this page</span></li>
+                    <li>
+                        <span class="dot @(m.DatabaseOnline ? "dot-on" : "dot-bad")"></span>Admin database
+                        <span class="ad-ms">@(m.DatabaseOnline ? m.DatabaseMs + " ms" : "offline")</span>
+                    </li>
+                    @foreach (var s in m.Services)
+                    {
+                        <li>
+                            <span class="dot @(s.Online ? "dot-on" : "dot-bad")"></span>@s.Service service
+                            <span class="ad-ms">@(s.Online ? s.ResponseMs + " ms" : "offline")</span>
+                        </li>
+                    }
+                </ul>
             }
         </div>
     </div>
@@ -60,7 +118,7 @@
         <div class="ac-card ac-card-body h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="h5 fw-bold m-0">Newest users</h2>
-                <a asp-action="Users" class="small">View all</a>
+                <a asp-action="Users" class="of-link">View all &rarr;</a>
             </div>
             @if (Model.Recent.Count == 0)
             {
@@ -68,16 +126,20 @@
             }
             else
             {
-                foreach (var u in Model.Recent)
-                {
-                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                        <div>
-                            <div class="fw-semibold">@u.Name</div>
-                            <div class="text-muted small">@u.Email &middot; joined @u.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</div>
-                        </div>
-                        <span class="pill pill-@u.Role">@u.Role</span>
-                    </div>
-                }
+                <ul class="ad-people">
+                    @foreach (var u in Model.Recent)
+                    {
+                        <li>
+                            <span class="ad-avatar" style="--c:@RoleColor(u.Role)">@(u.Name.Length > 0 ? u.Name.Substring(0, 1).ToUpper() : "?")</span>
+                            <span class="ad-who">
+                                <b>@u.Name</b>
+                                <small>@u.Email</small>
+                            </span>
+                            <span class="pill pill-@RoleClass(u.Role)">@RoleClass(u.Role)</span>
+                            <small class="ad-when">@u.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</small>
+                        </li>
+                    }
+                </ul>
             }
         </div>
     </div>
@@ -85,17 +147,81 @@
 
 @if (a is not null)
 {
-    <div class="ac-card ac-card-body mt-3">
-        <h2 class="h5 fw-bold mb-3">Users by role</h2>
-        <div class="row g-3">
-            @foreach (var r in a.UsersByRole)
-            {
-                var pct = a.TotalUsers == 0 ? 0 : (int)Math.Round(100.0 * r.Total / a.TotalUsers);
-                <div class="col-md-6 col-lg-3">
-                    <div class="d-flex justify-content-between mb-1"><span class="pill pill-@r.Role">@r.Role</span><span class="text-muted small">@r.Total</span></div>
-                    <div class="bar-track"><div class="bar-fill" style="width:@(pct)%"></div></div>
+    var start = 0.0;
+    var stops = new List<string>();
+    foreach (var r in a.UsersByRole)
+    {
+        var share = a.TotalUsers == 0 ? 0 : 100.0 * r.Total / a.TotalUsers;
+        stops.Add($"{RoleColor(r.Role)} {start.ToString("0.##", inv)}% {(start + share).ToString("0.##", inv)}%");
+        start += share;
+    }
+    var gradient = stops.Count == 0 || a.TotalUsers == 0 ? "#e5e7eb 0 100%" : string.Join(", ", stops);
+
+    <div class="row g-3 mt-1">
+        <div class="col-lg-5">
+            <div class="ac-card ac-card-body h-100">
+                <h2 class="h5 fw-bold mb-3">Users by role</h2>
+                <div class="of-donut-wrap">
+                    <div class="of-donut" style="background: conic-gradient(@gradient)">
+                        <div class="of-donut-hole"><b>@a.TotalUsers</b><span>users</span></div>
+                    </div>
+                    <ul class="of-legend">
+                        @foreach (var r in a.UsersByRole)
+                        {
+                            <li><i style="background:@RoleColor(r.Role)"></i>@RoleClass(r.Role) <b>@r.Total</b></li>
+                        }
+                    </ul>
                 </div>
-            }
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="ac-card ac-card-body h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold m-0">Activity by service</h2>
+                    <a asp-action="Analytics" class="of-link">Analytics &rarr;</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ac-table mb-0">
+                        <thead><tr><th>Service</th><th class="text-end">Records</th><th class="text-end">Pending</th><th class="text-end">Completed</th></tr></thead>
+                        <tbody>
+                        @foreach (var s in a.Services)
+                        {
+                            <tr>
+                                <td><span class="dot @(s.Available ? "dot-on" : "dot-bad")"></span>@s.Service</td>
+                                @if (s.Available)
+                                {
+                                    <td class="text-end">@s.TotalRecords</td>
+                                    <td class="text-end">@s.Pending</td>
+                                    <td class="text-end">@s.Completed</td>
+                                }
+                                else
+                                {
+                                    <td colspan="3" class="text-end text-muted small">did not respond</td>
+                                }
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 }
+
+<div class="row g-3 mt-1">
+    <div class="col-md-4">
+        <a asp-action="Users" class="of-shortcut">
+            <span><b>Users</b><small>Search, activate, deactivate or delete accounts</small></span>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-action="Analytics" class="of-shortcut">
+            <span><b>Analytics</b><small>Users by role and work in each service</small></span>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-action="Monitoring" class="of-shortcut">
+            <span><b>Monitoring</b><small>Live status and response time of every part</small></span>
+        </a>
+    </div>
+</div>

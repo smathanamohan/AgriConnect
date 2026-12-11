@@ -2,18 +2,22 @@
 @{
     ViewData["Title"] = "Officer dashboard";
     var name = Context.Session.GetString("name");
+    var now = DateTime.Now;
+    var greeting = now.Hour < 12 ? "Good morning" : now.Hour < 17 ? "Good afternoon" : "Good evening";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
 }
 
-<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+<section class="of-hero">
     <div>
-        <h1>Hello, @name</h1>
-        <p>Your verification work at a glance.</p>
+        <div class="of-hero-date">@now.ToString("dddd, d MMMM yyyy")</div>
+        <h1>@greeting, @name</h1>
+        <p>Verify supplier prices so farmers only see fair quotations.</p>
     </div>
-    <div class="d-flex gap-2">
-        <a class="btn btn-success" asp-action="Pending">Review pending</a>
-        <a class="btn btn-outline-success" asp-action="Recommend">Write recommendation</a>
+    <div class="of-hero-actions">
+        <a class="btn btn-lime" asp-action="Pending">Review pending</a>
+        <a class="btn btn-glass" asp-action="Recommend">Write recommendation</a>
     </div>
-</div>
+</section>
 
 @if (Model is null)
 {
@@ -21,30 +25,81 @@
 }
 else
 {
+    var overdue = Model.OldestPendingHours is double oh && oh > 48;
+    if (Model.Pending > 0)
+    {
+        <a asp-action="Pending" class="of-attention @(overdue ? "danger" : "")">
+            <span>
+                <strong>@Model.Pending @(Model.Pending == 1 ? "quotation is" : "quotations are") waiting for you.</strong>
+                @if (Model.OldestPendingHours is double h)
+                {
+                    <span> The oldest has waited @(h < 1 ? "under an hour" : h.ToString("0") + " hours")@(overdue ? ", which is past the 48 hour target" : "").</span>
+                }
+            </span>
+            <span class="of-attention-go">Review now &rarr;</span>
+        </a>
+    }
+
     <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent warn"><div class="stat-value">@Model.Pending</div><div class="stat-label">Pending</div></div></div>
-        <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent"><div class="stat-value">@Model.Approved</div><div class="stat-label">Approved</div></div></div>
-        <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent mute"><div class="stat-value">@Model.Rejected</div><div class="stat-label">Rejected</div></div></div>
-        <div class="col-6 col-lg-3"><div class="ac-card stat-card stat-accent blue"><div class="stat-value">@Model.DecidedToday</div><div class="stat-label">Decided today</div></div></div>
+        <div class="col-6 col-xl-3">
+            <a asp-action="Pending" class="of-kpi warn">
+                <span class="of-kpi-value">@Model.Pending</span>
+                <span class="of-kpi-label">Pending</span>
+                <span class="of-kpi-note">Waiting for review</span>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a asp-action="History" asp-route-status="Approved" class="of-kpi ok">
+                <span class="of-kpi-value">@Model.Approved</span>
+                <span class="of-kpi-label">Approved</span>
+                <span class="of-kpi-note">Fair prices passed</span>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a asp-action="History" asp-route-status="Rejected" class="of-kpi bad">
+                <span class="of-kpi-value">@Model.Rejected</span>
+                <span class="of-kpi-label">Rejected</span>
+                <span class="of-kpi-note">Stopped before farmers</span>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a asp-action="History" class="of-kpi info">
+                <span class="of-kpi-value">@Model.DecidedToday</span>
+                <span class="of-kpi-label">Decided today</span>
+                <span class="of-kpi-note">Since midnight</span>
+            </a>
+        </div>
     </div>
 
     <div class="row g-3">
         <div class="col-lg-4">
             <div class="ac-card ac-card-body h-100">
                 <h2 class="h5 fw-bold mb-3">Performance</h2>
-                <div class="d-flex justify-content-between mb-1"><span>Approval rate</span><strong>@Model.ApprovalRate.ToString("0.#")%</strong></div>
-                <div class="bar-track mb-3"><div class="bar-fill" style="width:@(Model.ApprovalRate.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
-                <dl class="row mb-0">
-                    <dt class="col-7 text-muted fw-normal">My decisions</dt><dd class="col-5 text-end">@Model.MyDecisions</dd>
-                    <dt class="col-7 text-muted fw-normal">Recommendations sent</dt><dd class="col-5 text-end">@Model.RecommendationsSent</dd>
-                    <dt class="col-7 text-muted fw-normal">Oldest waiting</dt>
-                    <dd class="col-5 text-end">
-                        @if (Model.OldestPendingHours is double h)
-                        {
-                            <span class="@(h > 48 ? "text-danger fw-bold" : "")">@(h < 1 ? "under 1 h" : h.ToString("0") + " h")</span>
-                        }
-                        else { <span>none</span> }
-                    </dd>
+                <div class="of-donut-wrap">
+                    <div class="of-donut" style="--p:@(Model.ApprovalRate.ToString("0.#", inv))">
+                        <div class="of-donut-hole">
+                            <b>@Model.ApprovalRate.ToString("0.#")%</b>
+                            <span>approved</span>
+                        </div>
+                    </div>
+                    <ul class="of-legend">
+                        <li><i class="ok"></i>Approved <b>@Model.Approved</b></li>
+                        <li><i class="bad"></i>Rejected <b>@Model.Rejected</b></li>
+                    </ul>
+                </div>
+                <dl class="of-facts">
+                    <div><dt>My decisions</dt><dd>@Model.MyDecisions</dd></div>
+                    <div><dt>Recommendations sent</dt><dd>@Model.RecommendationsSent</dd></div>
+                    <div>
+                        <dt>Oldest waiting</dt>
+                        <dd>
+                            @if (Model.OldestPendingHours is double h)
+                            {
+                                <span class="@(h > 48 ? "text-danger" : "")">@(h < 1 ? "under 1 h" : h.ToString("0") + " h")</span>
+                            }
+                            else { <span>none</span> }
+                        </dd>
+                    </div>
                 </dl>
             </div>
         </div>
@@ -52,25 +107,25 @@ else
             <div class="ac-card ac-card-body h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="h5 fw-bold m-0">Recent decisions</h2>
-                    <a asp-action="History" class="small">View all</a>
+                    <a asp-action="History" class="of-link">View all &rarr;</a>
                 </div>
                 @if (Model.Recent.Count == 0)
                 {
-                    <div class="empty py-4">No decisions yet.</div>
+                    <div class="empty py-4">No decisions yet. Approved and rejected quotations will appear here.</div>
                 }
                 else
                 {
                     <div class="table-responsive">
-                        <table class="table ac-table">
-                            <thead><tr><th>Item</th><th>Price</th><th>Result</th><th>Decided</th></tr></thead>
+                        <table class="table ac-table mb-0">
+                            <thead><tr><th>Item</th><th class="text-end">Price</th><th>Result</th><th>Decided</th></tr></thead>
                             <tbody>
                             @foreach (var v in Model.Recent)
                             {
                                 <tr>
-                                    <td><div class="fw-semibold">@v.ItemName</div><div class="text-muted small">Request #@v.RequestId</div></td>
-                                    <td>@v.TotalPrice.ToString("N2")</td>
+                                    <td><div class="fw-semibold">@v.ItemName</div><div class="text-muted small">Request #@v.RequestId &middot; Supplier #@v.SupplierId</div></td>
+                                    <td class="text-end">@v.TotalPrice.ToString("N2")</td>
                                     <td><span class="pill @(v.Status == "Approved" ? "pill-on" : "pill-bad")">@v.Status</span></td>
-                                    <td class="text-muted small">@(v.DecidedAt?.ToLocalTime().ToString("dd MMM HH:mm"))</td>
+                                    <td class="text-muted small">@(v.DecidedAt?.ToLocalTime().ToString("dd MMM, HH:mm"))</td>
                                 </tr>
                             }
                             </tbody>
@@ -78,6 +133,24 @@ else
                     </div>
                 }
             </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-4">
+            <a asp-action="Compliance" class="of-shortcut">
+                <span><b>Compliance</b><small>Flagged suppliers, price alerts, overdue reviews</small></span>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-action="History" class="of-shortcut">
+                <span><b>Decision history</b><small>Every approved and rejected quotation</small></span>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-action="Recommendations" class="of-shortcut">
+                <span><b>Recommendations</b><small>Advice you have sent to farmers</small></span>
+            </a>
         </div>
     </div>
 }

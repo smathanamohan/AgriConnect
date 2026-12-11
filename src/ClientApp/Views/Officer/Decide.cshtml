@@ -2,56 +2,108 @@
 @{
     ViewData["Title"] = "Review quotation";
     var v = (VerificationVm)ViewBag.Verification;
+    var hours = Math.Max(0, (DateTime.UtcNow - v.CreatedAt.ToUniversalTime()).TotalHours);
+    var waitText = hours < 1 ? "under 1 hour" : hours < 48 ? hours.ToString("0") + " hours" : (hours / 24).ToString("0.#") + " days";
 }
 
-<div class="page-head">
-    <h1>Review quotation #@v.QuotationId</h1>
-    <p>Check the price, then approve or reject with a short remark.</p>
+<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <h1>Review quotation #@v.QuotationId</h1>
+        <p>Check the price, then approve or reject it with a short remark.</p>
+    </div>
+    <a asp-action="Pending" class="btn btn-outline-success">&larr; Back to pending</a>
 </div>
 
 <div class="row g-3">
-    <div class="col-lg-6">
+    <div class="col-lg-5">
         <div class="ac-card ac-card-body h-100">
-            <div class="d-flex justify-content-between">
-                <div class="fw-bold fs-5">@v.ItemName</div>
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="of-label">Item</div>
+                    <div class="of-item-name">@v.ItemName</div>
+                </div>
                 <span class="pill @(v.Status == "Pending" ? "pill-off" : v.Status == "Approved" ? "pill-on" : "pill-bad")">@v.Status</span>
             </div>
-            <div class="price my-2">@v.TotalPrice.ToString("N2")</div>
-            <dl class="row mb-0">
-                <dt class="col-sm-5 text-muted fw-normal">Supply request</dt><dd class="col-sm-7">#@v.RequestId</dd>
-                <dt class="col-sm-5 text-muted fw-normal">Supplier</dt><dd class="col-sm-7">#@v.SupplierId</dd>
-                <dt class="col-sm-5 text-muted fw-normal">Farmer</dt><dd class="col-sm-7">#@v.FarmerId</dd>
-                <dt class="col-sm-5 text-muted fw-normal">Supplier notes</dt><dd class="col-sm-7">@(v.SupplierNotes ?? "-")</dd>
-                <dt class="col-sm-5 text-muted fw-normal">Submitted</dt><dd class="col-sm-7">@v.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</dd>
+
+            <div class="of-price-box">
+                <div class="of-label">Quoted total price</div>
+                <div class="price">@v.TotalPrice.ToString("N2")</div>
+            </div>
+
+            <dl class="of-facts">
+                <div><dt>Supply request</dt><dd>#@v.RequestId</dd></div>
+                <div><dt>Supplier</dt><dd>#@v.SupplierId</dd></div>
+                <div><dt>Farmer</dt><dd>#@v.FarmerId</dd></div>
+                <div><dt>Submitted</dt><dd>@v.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</dd></div>
+                @if (v.Status == "Pending")
+                {
+                    <div><dt>Waiting</dt><dd class="@(hours > 48 ? "text-danger" : "")">@waitText</dd></div>
+                }
             </dl>
+
+            <div class="of-label mt-3">Supplier notes</div>
+            <p class="of-note mb-0">@(string.IsNullOrWhiteSpace(v.SupplierNotes) ? "No notes from the supplier." : v.SupplierNotes)</p>
+
+            <div class="of-checklist">
+                <div class="of-label">Before you decide</div>
+                <ul>
+                    <li>Is the price close to the usual market price for this item?</li>
+                    <li>Has this supplier been flagged? <a asp-action="Compliance">Check compliance</a></li>
+                    <li>Is the price far above other quotations? See the price alerts.</li>
+                </ul>
+            </div>
         </div>
     </div>
-    <div class="col-lg-6">
+
+    <div class="col-lg-7">
         <div class="ac-card ac-card-body h-100">
             @if (v.Status == "Pending")
             {
                 <h2 class="h5 fw-bold mb-3">Your decision</h2>
-                <form asp-action="Decide" method="post">
+                <form asp-action="Decide" method="post" id="decisionForm">
                     <input type="hidden" asp-for="Id" />
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-                    <div class="d-flex gap-2 mb-3">
-                        <input type="radio" class="btn-check" name="Status" id="approve" value="Approved" checked />
-                        <label class="btn btn-outline-success flex-fill" for="approve">Approve</label>
-                        <input type="radio" class="btn-check" name="Status" id="reject" value="Rejected" />
-                        <label class="btn btn-outline-danger flex-fill" for="reject">Reject</label>
+
+                    <div class="of-choice mb-3" role="radiogroup" aria-label="Decision">
+                        <input type="radio" name="Status" id="approve" value="Approved" checked />
+                        <label for="approve" class="ok">
+                            <span><b>Approve</b><small>The price is fair. The farmer can see this quotation.</small></span>
+                        </label>
+                        <input type="radio" name="Status" id="reject" value="Rejected" />
+                        <label for="reject" class="bad">
+                            <span><b>Reject</b><small>The price is not acceptable. The farmer will not see it.</small></span>
+                        </label>
                     </div>
-                    <div class="mb-3">
-                        <label asp-for="Remarks" class="form-label"></label>
-                        <textarea asp-for="Remarks" class="form-control" rows="4" placeholder="Why did you decide this?"></textarea>
-                        <span asp-validation-for="Remarks" class="text-danger small"></span>
+
+                    <div class="mb-2 d-flex justify-content-between align-items-end">
+                        <label asp-for="Remarks" class="form-label mb-0"></label>
+                        <span class="small text-muted"><span id="remarkCount">0</span>/500</span>
                     </div>
-                    <button type="submit" class="btn btn-success">Save decision</button>
-                    <a asp-action="Pending" class="btn btn-link">Back</a>
+                    <textarea asp-for="Remarks" class="form-control" rows="4" maxlength="500"
+                              placeholder="Explain your decision in one or two sentences."></textarea>
+                    <span asp-validation-for="Remarks" class="text-danger small"></span>
+                    <div id="remarkNeeded" class="text-danger small mt-1" hidden>Please give a reason when you reject a quotation.</div>
+
+                    <div class="of-chips my-3" aria-label="Quick remarks">
+                        <button type="button" data-text="The price is within the normal market range.">Within market range</button>
+                        <button type="button" data-text="The price is too high compared with similar quotations.">Price too high</button>
+                        <button type="button" data-text="The quantity does not match the farmer's request.">Quantity mismatch</button>
+                        <button type="button" data-text="Not enough details. Please resubmit with clear notes.">Needs more details</button>
+                    </div>
+
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="submit" class="btn btn-success px-4" id="decisionBtn">Approve quotation</button>
+                        <a asp-action="Pending" class="btn btn-link">Cancel</a>
+                    </div>
+                    <p class="small text-muted mt-3 mb-0">A decision is final. The supplier and the farmer are told straight away.</p>
                 </form>
             }
             else
             {
-                <div class="alert alert-info">Already decided: <strong>@v.Status</strong>. @v.Remarks</div>
+                <div class="alert @(v.Status == "Approved" ? "alert-success" : "alert-danger")">
+                    Already decided: <strong>@v.Status</strong>@(v.DecidedAt is DateTime d ? " on " + d.ToLocalTime().ToString("dd MMM yyyy, HH:mm") : "").
+                    @if (!string.IsNullOrWhiteSpace(v.Remarks)) { <div class="mt-1">&ldquo;@v.Remarks&rdquo;</div> }
+                </div>
                 <a asp-action="Pending" class="btn btn-outline-success">Back to list</a>
             }
         </div>
@@ -60,4 +112,39 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const form = document.getElementById('decisionForm');
+            if (!form) return;
+            const remarks = form.querySelector('textarea');
+            const count = document.getElementById('remarkCount');
+            const btn = document.getElementById('decisionBtn');
+            const needed = document.getElementById('remarkNeeded');
+            const rejected = () => document.getElementById('reject').checked;
+
+            function update() {
+                count.textContent = remarks.value.length;
+                btn.textContent = rejected() ? 'Reject quotation' : 'Approve quotation';
+                btn.classList.toggle('btn-danger', rejected());
+                btn.classList.toggle('btn-success', !rejected());
+                if (remarks.value.trim()) needed.hidden = true;
+            }
+
+            form.querySelectorAll('input[name=Status]').forEach(r => r.addEventListener('change', update));
+            remarks.addEventListener('input', update);
+            form.querySelectorAll('.of-chips button').forEach(b => b.addEventListener('click', () => {
+                remarks.value = b.dataset.text;
+                remarks.focus();
+                update();
+            }));
+            form.addEventListener('submit', e => {
+                if (rejected() && !remarks.value.trim()) {
+                    e.preventDefault();
+                    needed.hidden = false;
+                    remarks.focus();
+                }
+            });
+            update();
+        })();
+    </script>
 }
