@@ -1,4 +1,3 @@
-
 using ClientApp.Models;
 using ClientApp.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -22,26 +21,22 @@ public class AccountController : Controller
     [HttpPost]
     public async Task<IActionResult> Login(LoginVm vm)
     {
-        if (!ModelState.IsValid)
-            return View(vm);
+        if (!ModelState.IsValid) return View(vm);
 
-        var result = await _api.PostAsync<FarmerApiVm>(
-            "/gateway/farmer/Farmers/login",
-            new
-            {
-                email = vm.Email,
-                password = vm.Password
-            });
-
-        if (!result.Ok || result.Data == null)
+        var r = await _api.PostAsync<AuthVm>("/gateway/auth/login", new { email = vm.Email, password = vm.Password });
+        if (!r.Ok || r.Data is null)
         {
-            ModelState.AddModelError("", result.Error ?? "Login failed.");
+            ModelState.AddModelError("", r.Error ?? "Login failed.");
             return View(vm);
         }
 
-        SignInFarmer(result.Data);
+        SignIn(r.Data);
+        if (string.Equals(r.Data.Role, "Farmer", StringComparison.OrdinalIgnoreCase))
+        {
+            return RedirectToAction("Index", "Farmer");
+        }
 
-        return RedirectToAction("Index", "Farmer");
+        return RedirectToAction("Index", "Home");
     }
 
     [HttpGet]
@@ -50,38 +45,19 @@ public class AccountController : Controller
     [HttpPost]
     public async Task<IActionResult> Register(RegisterVm vm)
     {
-        if (!ModelState.IsValid)
-            return View(vm);
+        if (!ModelState.IsValid) return View(vm);
 
-        if (!string.Equals(vm.Role, "Farmer",
-            StringComparison.OrdinalIgnoreCase))
+        var r = await _api.PostAsync<AuthVm>("/gateway/auth/register",
+            new { name = vm.Name, email = vm.Email, password = vm.Password, role = vm.Role });
+        if (!r.Ok || r.Data is null)
         {
-            ModelState.AddModelError("", "Please select Farmer role.");
+            ModelState.AddModelError("", r.Error ?? "Registration failed.");
             return View(vm);
         }
 
-        var result = await _api.PostAsync<FarmerApiVm>(
-            "/gateway/farmer/Farmers",
-            new
-            {
-                fullName = vm.Name,
-                email = vm.Email,
-                phoneNumber = "",
-                passwordHash = vm.Password,
-                address = (string?)null
-            });
-
-        if (!result.Ok || result.Data == null)
-        {
-            ModelState.AddModelError("", result.Error ?? "Registration failed.");
-            return View(vm);
-        }
-
-        SignInFarmer(result.Data);
-
-        TempData["Success"] = "Farmer account created successfully!";
-
-        return RedirectToAction("Index", "Farmer");
+        SignIn(r.Data);
+        TempData["Success"] = "Account created. Welcome to AgriConnect!";
+        return RedirectToAction("Index", "Home");
     }
 
     [HttpPost]
@@ -91,25 +67,12 @@ public class AccountController : Controller
         return RedirectToAction("Login");
     }
 
-    private void SignInFarmer(FarmerApiVm farmer)
+    private void SignIn(AuthVm auth)
     {
-        HttpContext.Session.Clear();
-
-        HttpContext.Session.SetInt32("userId", farmer.FarmerId);
-        HttpContext.Session.SetString("name", farmer.FullName);
-        HttpContext.Session.SetString("role", "Farmer");
-
-        HttpContext.Session.SetString(
-            "avatar",
-            AvatarStore.Version(_env.ContentRootPath, farmer.FarmerId)
-        );
+        HttpContext.Session.SetString("token", auth.Token);
+        HttpContext.Session.SetString("role", auth.Role);
+        HttpContext.Session.SetString("name", auth.Name);
+        HttpContext.Session.SetInt32("userId", auth.UserId);
+        HttpContext.Session.SetString("avatar", AvatarStore.Version(_env.ContentRootPath, auth.UserId));
     }
 }
-
-public record FarmerApiVm(
-    int FarmerId,
-    string FullName,
-    string Email,
-    string? PhoneNumber,
-    string? Address
-);
