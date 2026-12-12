@@ -1,0 +1,71 @@
+﻿@model List<ClientApp.Models.SupplierFarmerRequestVm>
+
+@{
+    ViewData["Title"] = "Farmer Requests";
+}
+
+<div class="supplier-module-banner"
+     style="background-image:url('/images/farmer-requests-banner.png')">
+    <h2>Farmer Requests</h2>
+    <p>View and manage requests from farmers.</p>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success mt-3">
+        @TempData["Success"]
+    </div>
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger mt-3">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="card p-3 mt-4">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Farmer</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Location</th>
+                    <th>Preferred Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.FarmerName</td>
+                        <td>@item.ProductName</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.DeliveryLocation</td>
+                        <td>@item.PreferredDate?.ToString("dd/MM/yyyy")</td>
+                        <td>@item.RequestStatus</td>
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@item.RequestId"
+                               class="btn btn-sm btn-info">Details</a>
+
+                            <a asp-action="Edit"
+                               asp-route-id="@item.RequestId"
+                               class="btn btn-sm btn-warning">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p>No farmer requests available.</p>
+    }
+</div>

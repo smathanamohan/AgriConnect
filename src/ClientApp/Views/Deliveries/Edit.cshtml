@@ -1,0 +1,71 @@
+﻿@model ClientApp.Models.DeliveryVm
+
+@{
+    ViewData["Title"] = "Edit Delivery";
+}
+
+<div style="
+    min-height: 85vh;
+    padding: 35px 15px;
+    background-image: linear-gradient(rgba(240,248,240,0.05), rgba(240,248,240,0.05)), url('/images/create-product-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    ">
+
+    <div class="container">
+
+        <div class="card p-4 mx-auto" style="max-width: 750px;">
+
+            <h2 class="text-success mb-4">Edit Delivery</h2>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Edit"
+                  asp-route-id="@Model.DeliveryId"
+                  method="post">
+
+                <input type="hidden" asp-for="DeliveryId" />
+
+                <div class="mb-3">
+                    <label asp-for="QuotationId" class="form-label"></label>
+                    <input asp-for="QuotationId" type="number" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DeliveryLocation" class="form-label"></label>
+                    <input asp-for="DeliveryLocation" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DeliveryDate" class="form-label"></label>
+                    <input asp-for="DeliveryDate" type="date" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DeliveryStatus" class="form-label"></label>
+                    <select asp-for="DeliveryStatus" class="form-select">
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Update
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

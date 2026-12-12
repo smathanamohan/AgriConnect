@@ -76,3 +76,11 @@ public class AccountController : Controller
         HttpContext.Session.SetString("avatar", AvatarStore.Version(_env.ContentRootPath, auth.UserId));
     }
 }
+
+public record FarmerApiVm(
+    int FarmerId,
+    string FullName,
+    string Email,
+    string? PhoneNumber,
+    string? Address
+);
