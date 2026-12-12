@@ -1,0 +1,25 @@
+﻿@model ClientApp.Models.CropListingVm
+
+@{
+    ViewData["Title"] = "Crop Details";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm p-4">
+        <h2>Crop Details</h2>
+        <hr />
+
+        <p><strong>Crop Name:</strong> @Model.CropName</p>
+        <p><strong>Quantity:</strong> @Model.Quantity @Model.Unit</p>
+        <p><strong>Price Per Unit:</strong> LKR @Model.PricePerUnit</p>
+        <p><strong>Location:</strong> @Model.Location</p>
+        <p><strong>Description:</strong> @Model.Description</p>
+
+        <a asp-action="EditCrop"
+           asp-route-id="@Model.CropListingId"
+           class="btn btn-warning">Edit</a>
+
+        <a asp-action="ViewCrops"
+           class="btn btn-secondary mt-2">Back to Crop Listings</a>
+    </div>
+</div>
