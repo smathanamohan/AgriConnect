@@ -77,6 +77,29 @@ namespace SupplierService.Controllers
             return Ok(quotation);
         }
 
+        // Supplier: send (again) a quotation the Officer service has not received
+        [HttpPost("{id}/resubmit")]
+        public async Task<IActionResult> Resubmit(int id)
+        {
+            var quotation = await _context.Quotations.FindAsync(id);
+
+            if (quotation == null)
+                return NotFound();
+
+            if (quotation.QuotationStatus is "Approved" or "Rejected")
+                return BadRequest("An officer has already decided on this quotation.");
+
+            var bearer = Request.Headers.Authorization.ToString();
+            var farmerRequest = await _peers.GetRawFarmerRequestAsync(quotation.RequestId, bearer);
+            int.TryParse(User.FindFirst("userId")?.Value, out var supplierId);
+
+            var sent = await _peers.SubmitToOfficerAsync(quotation, supplierId, farmerRequest?.FarmerId ?? 0, bearer);
+            quotation.QuotationStatus = sent ? "Pending" : "Not sent";
+            await _context.SaveChangesAsync();
+
+            return Ok(quotation);
+        }
+
         // Called by the Officer service after an officer approves or rejects the quotation
         [HttpPut("{id}/verification")]
         [Authorize(Roles = "Officer,Admin")]

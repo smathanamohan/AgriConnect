@@ -169,6 +169,26 @@ namespace ClientApp.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Send a quotation to the Officer service again (e.g. it was "Not sent")
+        [HttpPost]
+        public async Task<IActionResult> Resend(int id)
+        {
+            var access = CheckSupplier();
+            if (access != null) return access;
+
+            var result = await _api.PostAsync<QuotationVm>(
+                $"/gateway/supplier/quotations/{id}/resubmit", new { });
+
+            if (!result.Ok)
+                TempData["Error"] = result.Error;
+            else if (result.Data?.QuotationStatus == "Not sent")
+                TempData["Error"] = "The Officer service did not accept this quotation. Check that it is running, then try again.";
+            else
+                TempData["Success"] = "Quotation sent to the agriculture officer.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {

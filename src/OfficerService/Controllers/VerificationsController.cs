@@ -28,8 +28,20 @@ public class VerificationsController : ControllerBase
     [Authorize(Roles = "Supplier,Admin")]
     public async Task<IActionResult> Submit(SubmitVerificationRequest req)
     {
-        if (await _db.Verifications.AnyAsync(v => v.QuotationId == req.QuotationId))
-            return Conflict(new { message = "This quotation is already submitted for verification." });
+        var existing = await _db.Verifications.FirstOrDefaultAsync(v => v.QuotationId == req.QuotationId);
+        if (existing != null)
+        {
+            // Same quotation sent twice (e.g. a retry): nothing to do
+            if (existing.RequestId == req.RequestId && existing.SupplierId == req.SupplierId
+                && existing.TotalPrice == req.TotalPrice)
+                return Conflict(new { message = "This quotation is already submitted for verification." });
+
+            // Same id but different details: an old record from before the Supplier database was reset
+            return UnprocessableEntity(new
+            {
+                message = $"Quotation id {req.QuotationId} already exists in the Officer database with different details."
+            });
+        }
 
         var verification = new Verification
         {

@@ -88,6 +88,19 @@
                                class="btn btn-sm btn-warning">Edit</a>
                             }
 
+                            @if (item.QuotationStatus is "Not sent" or "Pending" or null)
+                            {
+                            <form asp-action="Resend"
+                                  asp-route-id="@item.QuotationId"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success"
+                                        title="Send this quotation to the agriculture officer again">
+                                    Resend
+                                </button>
+                            </form>
+                            }
+
                             @if (item.QuotationStatus != "Approved")
                             {
                             <form asp-action="Delete"
