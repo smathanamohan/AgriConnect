@@ -8,13 +8,15 @@ public class HomeController : Controller
 {
     public IActionResult Index()
     {
-        var role = HttpContext.Session.GetString("role");
+        var role = HttpContext.Session.GetString("role")?.ToLowerInvariant();
         return role switch
         {
             null => View("Landing"),
-            "Admin" => RedirectToAction("Dashboard", "Admin"),
-            "Officer" => RedirectToAction("Dashboard", "Officer"),
-            _ => View()   // Farmer / Supplier home
+            "admin" => RedirectToAction("Dashboard", "Admin"),
+            "officer" => RedirectToAction("Dashboard", "Officer"),
+            "supplier" => RedirectToAction("Index", "Supplier"),   // Thinesh's supplier dashboard
+            "farmer" => RedirectToAction("Index", "Farmer"),       // Shanthosh's farmer dashboard
+            _ => View()
         };
     }
 
