@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SupplierService.Data;
 using Scalar.AspNetCore;
 using AgriConnect.Shared.Security;
+using SupplierService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // JWT Authentication
 builder.Services.AddAgriConnectJwt(builder.Configuration);
+
+// Calls to the Farmer and Officer services
+builder.Services.AddHttpClient<PeerServices>();
 
 var app = builder.Build();
 
