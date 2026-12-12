@@ -4,6 +4,7 @@
     string? status = ViewBag.Status;
     var approved = Model.Count(v => v.Status == "Approved");
     var rejected = Model.Count(v => v.Status == "Rejected");
+    var rate = Model.Count == 0 ? 0 : 100.0 * approved / Model.Count;
 }
 
 <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
@@ -11,38 +12,63 @@
         <h1>Decision history</h1>
         <p>Every quotation that has been approved or rejected.</p>
     </div>
-    <div class="btn-group" role="group" aria-label="Filter by result">
-        <a class="btn btn-sm @(status is null ? "btn-success" : "btn-outline-success")" asp-action="History">All</a>
-        <a class="btn btn-sm @(status == "Approved" ? "btn-success" : "btn-outline-success")" asp-action="History" asp-route-status="Approved">Approved</a>
-        <a class="btn btn-sm @(status == "Rejected" ? "btn-success" : "btn-outline-success")" asp-action="History" asp-route-status="Rejected">Rejected</a>
+    <a class="btn btn-success" asp-action="Pending">Review pending</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi info">
+            <span class="of-kpi-value">@Model.Count</span>
+            <span class="of-kpi-label">@(status is null ? "All decisions" : "Matching")</span>
+            <span class="of-kpi-note">@(status is null ? "Approved and rejected" : "With your filter")</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi ok">
+            <span class="of-kpi-value">@approved</span>
+            <span class="of-kpi-label">Approved</span>
+            <span class="of-kpi-note">Shown to farmers</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi bad">
+            <span class="of-kpi-value">@rejected</span>
+            <span class="of-kpi-label">Rejected</span>
+            <span class="of-kpi-note">Stopped before farmers</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi mute">
+            <span class="of-kpi-value">@rate.ToString("0")<small>%</small></span>
+            <span class="of-kpi-label">Approval rate</span>
+            <span class="of-kpi-note">Of the decisions shown</span>
+        </div>
     </div>
 </div>
 
-@if (Model.Count == 0)
-{
-    <div class="ac-card">
-        <div class="empty">
-            No decisions to show yet.
-        </div>
-    </div>
-}
-else
-{
-    <div class="ac-card of-toolbar mb-3">
-        <label class="of-search">
-            <input id="historySearch" type="search" placeholder="Search by item, request, supplier or remark" aria-label="Search decisions" />
-        </label>
-        <div class="of-counts">
-            <span><b>@Model.Count</b> shown</span>
-            @if (status is null)
-            {
-                <span class="ok"><b>@approved</b> approved</span>
-                <span class="bad"><b>@rejected</b> rejected</span>
-            }
-        </div>
-    </div>
+<form method="get" class="ac-card of-toolbar mb-3">
+    <label class="of-search">
+        <input id="historySearch" type="search" placeholder="Search item, request, supplier or remark" aria-label="Search decisions" />
+    </label>
+    <select name="status" class="form-select" aria-label="Result">
+        <option value="">Any result</option>
+        <option value="Approved" selected="@(status == "Approved")">Approved</option>
+        <option value="Rejected" selected="@(status == "Rejected")">Rejected</option>
+    </select>
+    <button class="btn btn-success" type="submit">Filter</button>
+    @if (status is not null)
+    {
+        <a class="btn btn-link" asp-action="History">Clear</a>
+    }
+</form>
 
-    <div class="ac-card overflow-hidden">
+<div class="ac-card overflow-hidden">
+    @if (Model.Count == 0)
+    {
+        <div class="empty">No decisions to show yet.</div>
+    }
+    else
+    {
         <div class="table-responsive">
             <table class="table ac-table mb-0" id="historyTable">
                 <thead><tr><th>Item</th><th>Supplier</th><th class="text-end">Price</th><th>Result</th><th>Remarks</th><th>Decided</th></tr></thead>
@@ -62,15 +88,17 @@ else
             </table>
         </div>
         <div id="historyNone" class="empty" hidden>No decision matches your search.</div>
-    </div>
-}
+    }
+</div>
 
 @section Scripts {
     <script>
         (function () {
             const input = document.getElementById('historySearch');
-            if (!input) return;
-            const rows = Array.from(document.querySelectorAll('#historyTable tbody tr'));
+            const table = document.getElementById('historyTable');
+            if (!input || !table) return;
+            input.form.addEventListener('submit', () => input.disabled = true);
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
             const none = document.getElementById('historyNone');
             input.addEventListener('input', () => {
                 const q = input.value.trim().toLowerCase();

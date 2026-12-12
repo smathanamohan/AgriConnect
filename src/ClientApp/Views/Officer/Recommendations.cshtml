@@ -1,6 +1,8 @@
 @model List<RecommendationItemVm>
 @{
     ViewData["Title"] = "My recommendations";
+    var farmers = Model.Select(r => r.FarmerId).Distinct().Count();
+    var lastWeek = Model.Count(r => r.CreatedAt.ToUniversalTime() > DateTime.UtcNow.AddDays(-7));
 }
 
 <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
@@ -11,29 +13,52 @@
     <a class="btn btn-success" asp-action="Recommend">+ New recommendation</a>
 </div>
 
-@if (Model.Count == 0)
-{
-    <div class="ac-card">
-        <div class="empty">
-            You have not sent any recommendations yet.
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="of-kpi ok">
+            <span class="of-kpi-value">@Model.Count</span>
+            <span class="of-kpi-label">Sent</span>
+            <span class="of-kpi-note">All time</span>
         </div>
     </div>
-}
-else
-{
-    <div class="row g-3">
-        @foreach (var r in Model.OrderByDescending(x => x.CreatedAt))
-        {
-            <div class="col-md-6">
-                <div class="ac-card ac-card-body h-100 of-reco">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="pill pill-Farmer">Farmer #@r.FarmerId</span>
-                        <span class="text-muted small">@r.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span>
-                    </div>
-                    <blockquote class="mb-2">@r.Message</blockquote>
-                    <div class="text-muted small">About supply request #@r.RequestId</div>
-                </div>
-            </div>
-        }
+    <div class="col-md-4">
+        <div class="of-kpi info">
+            <span class="of-kpi-value">@farmers</span>
+            <span class="of-kpi-label">Farmers advised</span>
+            <span class="of-kpi-note">Different farmers</span>
+        </div>
     </div>
-}
+    <div class="col-md-4">
+        <div class="of-kpi mute">
+            <span class="of-kpi-value">@lastWeek</span>
+            <span class="of-kpi-label">Last 7 days</span>
+            <span class="of-kpi-note">Recent advice</span>
+        </div>
+    </div>
+</div>
+
+<div class="ac-card overflow-hidden">
+    @if (Model.Count == 0)
+    {
+        <div class="empty">You have not sent any recommendations yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table ac-table mb-0">
+                <thead><tr><th>Farmer</th><th>Request</th><th>Message</th><th>Sent</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.OrderByDescending(x => x.CreatedAt))
+                {
+                    <tr>
+                        <td class="text-nowrap"><span class="pill pill-Farmer">Farmer #@r.FarmerId</span></td>
+                        <td class="text-nowrap">#@r.RequestId</td>
+                        <td>@r.Message</td>
+                        <td class="text-muted small text-nowrap">@r.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

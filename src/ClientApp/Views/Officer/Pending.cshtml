@@ -2,6 +2,11 @@
 @{
     ViewData["Title"] = "Verifications";
     var nowUtc = DateTime.UtcNow;
+    double Hours(VerificationVm v) => Math.Max(0, (nowUtc - v.CreatedAt.ToUniversalTime()).TotalHours);
+    var overdueCount = Model.Count(v => Hours(v) > 48);
+    var oldest = Model.Count == 0 ? (double?)null : Model.Max(Hours);
+    var totalValue = Model.Sum(v => v.TotalPrice);
+    string Wait(double h) => h < 1 ? "under 1 h" : h < 48 ? h.ToString("0") + " h" : (h / 24).ToString("0.#") + " days";
 }
 
 <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
@@ -9,22 +14,51 @@
         <h1>Pending verifications</h1>
         <p>Quotations waiting for a price check, oldest first.</p>
     </div>
-    <span class="pill pill-Officer fs-6">@Model.Count waiting</span>
+    <a class="btn btn-success" asp-action="Compliance">Compliance</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi warn">
+            <span class="of-kpi-value">@Model.Count</span>
+            <span class="of-kpi-label">Waiting</span>
+            <span class="of-kpi-note">Need a decision</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi @(overdueCount > 0 ? "bad" : "ok")">
+            <span class="of-kpi-value">@overdueCount</span>
+            <span class="of-kpi-label">Overdue</span>
+            <span class="of-kpi-note">Over 48 hours</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi info">
+            <span class="of-kpi-value">@(oldest is double o ? Wait(o) : "-")</span>
+            <span class="of-kpi-label">Oldest wait</span>
+            <span class="of-kpi-note">Longest in the queue</span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="of-kpi mute">
+            <span class="of-kpi-value">@totalValue.ToString("N0")</span>
+            <span class="of-kpi-label">Total value</span>
+            <span class="of-kpi-note">Sum of quoted prices</span>
+        </div>
+    </div>
 </div>
 
 @if (Model.Count == 0)
 {
     <div class="ac-card">
-        <div class="empty">
-            Nothing is waiting for review. New quotations from suppliers will appear here.
-        </div>
+        <div class="empty">Nothing is waiting for review. New quotations from suppliers will appear here.</div>
     </div>
 }
 else
 {
     <div class="ac-card of-toolbar mb-3">
         <label class="of-search">
-            <input id="pendingSearch" type="search" placeholder="Search by item, request, supplier or farmer" aria-label="Search pending quotations" />
+            <input id="pendingSearch" type="search" placeholder="Search item, request, supplier or farmer" aria-label="Search pending quotations" />
         </label>
         <select id="pendingSort" class="form-select" aria-label="Sort">
             <option value="oldest">Oldest first</option>
@@ -34,45 +68,48 @@ else
         </select>
     </div>
 
-    <div class="row g-3" id="pendingList">
-        @foreach (var v in Model)
-        {
-            var hours = Math.Max(0, (nowUtc - v.CreatedAt.ToUniversalTime()).TotalHours);
-            var overdue = hours > 48;
-            var waitText = hours < 1 ? "under 1 h" : hours < 48 ? hours.ToString("0") + " h" : (hours / 24).ToString("0.#") + " days";
-            <div class="col-md-6 col-xl-4 of-item"
-                 data-search="@($"{v.ItemName} #{v.RequestId} #{v.QuotationId} supplier {v.SupplierId} farmer {v.FarmerId}".ToLowerInvariant())"
-                 data-created="@(new DateTimeOffset(v.CreatedAt.ToUniversalTime()).ToUnixTimeSeconds())"
-                 data-price="@v.TotalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-                <div class="ac-card verify-card of-verify @(overdue ? "overdue" : "")">
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                        <div>
-                            <div class="of-item-name">@v.ItemName</div>
-                            <div class="meta">Request #@v.RequestId &middot; Quotation #@v.QuotationId</div>
-                        </div>
-                        <span class="of-wait @(overdue ? "overdue" : "")" title="Submitted @v.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")"> @waitText
-                        </span>
-                    </div>
-                    <div class="price my-2">@v.TotalPrice.ToString("N2")</div>
-                    <dl class="of-mini">
-                        <div><dt>Supplier</dt><dd>#@v.SupplierId</dd></div>
-                        <div><dt>Farmer</dt><dd>#@v.FarmerId</dd></div>
-                        <div><dt>Submitted</dt><dd>@v.CreatedAt.ToLocalTime().ToString("dd MMM, HH:mm")</dd></div>
-                    </dl>
-                    @if (!string.IsNullOrWhiteSpace(v.SupplierNotes))
-                    {
-                        <p class="of-note">&ldquo;@v.SupplierNotes&rdquo;</p>
-                    }
-                    <div class="mt-auto d-flex gap-2 pt-2">
-                        <a class="btn btn-success btn-sm flex-fill" asp-action="Decide" asp-route-id="@v.Id">Review</a>
-                        <a class="btn btn-outline-secondary btn-sm" asp-action="Recommend"
-                           asp-route-requestId="@v.RequestId" asp-route-farmerId="@v.FarmerId">Recommend</a>
-                    </div>
-                </div>
-            </div>
-        }
+    <div class="ac-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table ac-table mb-0">
+                <thead>
+                    <tr><th>Item</th><th>Supplier</th><th>Farmer</th><th class="text-end">Price</th><th>Waiting</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody id="pendingList">
+                @foreach (var v in Model)
+                {
+                    var h = Hours(v);
+                    var overdue = h > 48;
+                    <tr class="@(overdue ? "of-row-overdue" : "")"
+                        data-search="@($"{v.ItemName} #{v.RequestId} #{v.QuotationId} supplier {v.SupplierId} farmer {v.FarmerId}".ToLowerInvariant())"
+                        data-created="@(new DateTimeOffset(v.CreatedAt.ToUniversalTime()).ToUnixTimeSeconds())"
+                        data-price="@v.TotalPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                        <td>
+                            <div class="fw-semibold">@v.ItemName</div>
+                            <div class="text-muted small">Request #@v.RequestId &middot; Quotation #@v.QuotationId</div>
+                            @if (!string.IsNullOrWhiteSpace(v.SupplierNotes))
+                            {
+                                <div class="text-muted small fst-italic of-remark">&ldquo;@v.SupplierNotes&rdquo;</div>
+                            }
+                        </td>
+                        <td>#@v.SupplierId</td>
+                        <td>#@v.FarmerId</td>
+                        <td class="text-end fw-semibold">@v.TotalPrice.ToString("N2")</td>
+                        <td class="text-nowrap" title="Submitted @v.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")">
+                            @if (overdue) { <span class="pill pill-bad">@Wait(h)</span> }
+                            else { <span class="text-muted">@Wait(h)</span> }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-success" asp-action="Decide" asp-route-id="@v.Id">Review</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Recommend"
+                               asp-route-requestId="@v.RequestId" asp-route-farmerId="@v.FarmerId">Recommend</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div id="pendingNone" class="empty" hidden>No quotation matches your search.</div>
     </div>
-    <div id="pendingNone" class="ac-card mt-3" hidden><div class="empty">No quotation matches your search.</div></div>
 }
 
 @section Scripts {
@@ -80,7 +117,7 @@ else
         (function () {
             const list = document.getElementById('pendingList');
             if (!list) return;
-            const items = Array.from(list.querySelectorAll('.of-item'));
+            const rows = Array.from(list.querySelectorAll('tr'));
             const search = document.getElementById('pendingSearch');
             const sort = document.getElementById('pendingSort');
             const none = document.getElementById('pendingNone');
@@ -88,9 +125,9 @@ else
             function apply() {
                 const q = search.value.trim().toLowerCase();
                 let shown = 0;
-                items.forEach(el => {
-                    const match = !q || el.dataset.search.includes(q);
-                    el.hidden = !match;
+                rows.forEach(r => {
+                    const match = !q || r.dataset.search.includes(q);
+                    r.hidden = !match;
                     if (match) shown++;
                 });
                 none.hidden = shown !== 0;
@@ -101,7 +138,7 @@ else
                     high: (a, b) => b.dataset.price - a.dataset.price,
                     low: (a, b) => a.dataset.price - b.dataset.price
                 }[sort.value];
-                items.slice().sort(by).forEach(el => list.appendChild(el));
+                rows.slice().sort(by).forEach(r => list.appendChild(r));
             }
 
             search.addEventListener('input', apply);

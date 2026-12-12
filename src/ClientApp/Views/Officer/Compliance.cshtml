@@ -3,9 +3,12 @@
     ViewData["Title"] = "Compliance";
 }
 
-<div class="page-head">
-    <h1>Compliance monitoring</h1>
-    <p>Spot suppliers and prices that need a closer look.</p>
+<div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-2">
+    <div>
+        <h1>Compliance monitoring</h1>
+        <p>Spot suppliers and prices that need a closer look.</p>
+    </div>
+    <a class="btn btn-success" asp-action="Pending">Review pending</a>
 </div>
 
 @if (Model is null)
@@ -14,10 +17,26 @@
 }
 else
 {
+    var flagged = Model.Suppliers.Count(s => s.Flagged);
+    var issues = flagged + Model.Overdue.Count + Model.PriceAlerts.Count;
+    if (issues == 0)
+    {
+        <div class="of-attention okay">
+            <span><strong>No compliance issues.</strong> No flagged supplier, overdue review or unusual price.</span>
+        </div>
+    }
+    else
+    {
+        <div class="of-attention danger">
+            <span><strong>@issues @(issues == 1 ? "item needs" : "items need") attention:</strong>
+                @flagged flagged @(flagged == 1 ? "supplier" : "suppliers"), @Model.Overdue.Count overdue, @Model.PriceAlerts.Count price @(Model.PriceAlerts.Count == 1 ? "alert" : "alerts").</span>
+        </div>
+    }
+
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="of-kpi bad">
-                <span class="of-kpi-value">@Model.Suppliers.Count(s => s.Flagged)</span>
+                <span class="of-kpi-value">@flagged</span>
                 <span class="of-kpi-label">Suppliers flagged</span>
                 <span class="of-kpi-note">50% or more rejected</span>
             </div>
