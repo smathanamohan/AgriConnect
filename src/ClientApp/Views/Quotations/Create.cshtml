@@ -1,7 +1,8 @@
-﻿@model ClientApp.Models.QuotationVm
+@model ClientApp.Models.QuotationVm
 
 @{
     ViewData["Title"] = "Create Quotation";
+    var requests = ViewBag.Requests as List<ClientApp.Models.SupplierFarmerRequestVm> ?? new();
 }
 
 <div style="
@@ -17,7 +18,10 @@
 
         <div class="card p-4 mx-auto" style="max-width: 750px;">
 
-            <h2 class="text-success mb-4">Create Quotation</h2>
+            <h2 class="text-success mb-1">Create Quotation</h2>
+            <p class="text-muted mb-4">
+                Your price goes to an agriculture officer first. The farmer sees it only after the officer approves it.
+            </p>
 
             @if (ViewBag.Error != null)
             {
@@ -26,47 +30,69 @@
 
             <form asp-action="Create" method="post">
 
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
                 <div class="mb-3">
-                    <label asp-for="RequestId" class="form-label">Request ID</label>
-                    <input asp-for="RequestId" type="number" class="form-control" />
+                    <label asp-for="RequestId" class="form-label"></label>
+                    <select asp-for="RequestId" class="form-select" id="requestSelect">
+                        <option value="0">Choose a farmer request</option>
+                        @foreach (var r in requests)
+                        {
+                            <option value="@r.RequestId"
+                                    data-product="@r.ProductName"
+                                    data-qty="@r.Quantity"
+                                    selected="@(r.RequestId == Model?.RequestId)">
+                                #@r.RequestId · @r.ProductName × @r.Quantity · @r.FarmerName@(string.IsNullOrWhiteSpace(r.DeliveryLocation) ? "" : " · " + r.DeliveryLocation)
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="RequestId" class="text-danger small"></span>
+                    @if (ViewBag.RequestsError != null)
+                    {
+                        <div class="small text-danger mt-1">Farmer requests could not be loaded: @ViewBag.RequestsError</div>
+                    }
+                    else if (requests.Count == 0)
+                    {
+                        <div class="small text-muted mt-1">There are no open farmer requests right now.</div>
+                    }
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="SupplierName" class="form-label">Supplier Name</label>
                     <input asp-for="SupplierName" class="form-control" />
+                    <span asp-validation-for="SupplierName" class="text-danger small"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="ProductName" class="form-label">Product Name</label>
                     <input asp-for="ProductName" class="form-control" />
+                    <span asp-validation-for="ProductName" class="text-danger small"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="Price" class="form-label">Price</label>
                     <input asp-for="Price" type="number" step="0.01" class="form-control" />
+                    <span asp-validation-for="Price" class="text-danger small"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="AvailableQuantity" class="form-label">Available Quantity</label>
                     <input asp-for="AvailableQuantity" type="number" class="form-control" />
+                    <span asp-validation-for="AvailableQuantity" class="text-danger small"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="DeliveryEstimate" class="form-label">Delivery Estimate</label>
-                    <input asp-for="DeliveryEstimate" class="form-control" />
+                    <input asp-for="DeliveryEstimate" class="form-control" placeholder="Example: 2 days" />
+                    <span asp-validation-for="DeliveryEstimate" class="text-danger small"></span>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="QuotationStatus" class="form-label">Status</label>
-                    <select asp-for="QuotationStatus" class="form-select">
-                        <option value="Pending">Pending</option>
-                        <option value="Accepted">Accepted</option>
-                        <option value="Rejected">Rejected</option>
-                    </select>
+                <div class="alert alert-light border small mb-3">
+                    Status: <strong>Pending</strong>. It changes to Approved or Rejected when the officer decides.
                 </div>
 
                 <button type="submit" class="btn btn-success">
-                    Save Quotation
+                    Send Quotation
                 </button>
 
                 <a asp-action="Index" class="btn btn-secondary">
@@ -80,3 +106,21 @@
     </div>
 
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Fill product and quantity from the chosen farmer request (supplier can still change them)
+        (function () {
+            const sel = document.getElementById('requestSelect');
+            if (!sel) return;
+            sel.addEventListener('change', function () {
+                const o = sel.options[sel.selectedIndex];
+                const product = document.getElementById('ProductName');
+                const qty = document.getElementById('AvailableQuantity');
+                if (o.dataset.product && product && !product.value) product.value = o.dataset.product;
+                if (o.dataset.qty && qty && (!qty.value || qty.value === '0')) qty.value = o.dataset.qty;
+            });
+        })();
+    </script>
+}

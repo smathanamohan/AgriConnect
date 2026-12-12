@@ -1,46 +1,71 @@
-﻿@model ClientApp.Models.FarmerRequestVm
+@model ClientApp.Models.FarmerRequestVm
 
-<div class="container mt-4">
-    <h2 class="text-white">Create Supply Request</h2>
-    <p class="text-white">Enter the items and quantities you need from suppliers.</p>
+@{
+    ViewData["Title"] = "Create Supply Request";
+}
 
-    <form asp-action="CreateRequest" method="post">
-        @Html.AntiForgeryToken()
-
-        <div asp-validation-summary="All" class="text-danger bg-white"></div>
-
-        <div class="mb-3">
-            <label class="text-white fw-bold">Item Name</label>
-            <input asp-for="ItemName" class="form-control"/>
+<div class="container mt-4" style="max-width: 760px;">
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Create Supply Request</h4>
         </div>
 
-        <div class="mb-3">
-            <label class="text-white fw-bold">Quantity</label>
-            <input asp-for="Quantity" type="number" class="form-control"/>
-        </div>
+        <div class="card-body">
+            <p class="text-muted">
+                Enter the item and quantity you need. Suppliers will send prices, and an
+                agriculture officer checks every price before you see it.
+            </p>
 
-        <div class="mb-3">
-            <label class="text-white fw-bold">Unit</label>
-            <select asp-for="Unit" class="form-control">
-                <option value="">Select Unit</option>
-                <option value="Kg">Kilograms (Kg)</option>
-                <option value="Bags">Bags</option>
-                <option value="Liters">Liters</option>
-                <option value="Pieces">Pieces</option>
-            </select>
-        </div>
+            <form asp-action="CreateRequest" method="post" novalidate>
+                @Html.AntiForgeryToken()
 
-        <div class="mb-3">
-            <label class="text-white fw-bold">Delivery Location</label>
-            <input asp-for="DeliveryLocation" class="form-control"/>
-        </div>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-        <div class="mb-3">
-            <label class="text-white fw-bold">Preferred Delivery Date</label>
-            <input asp-for="PreferredDate" type="date" class="form-control" />
-        </div>
+                <div class="mb-3">
+                    <label asp-for="ItemName" class="form-label fw-bold"></label>
+                    <input asp-for="ItemName" class="form-control" placeholder="Example: Urea fertilizer, Paddy seeds" />
+                    <span asp-validation-for="ItemName" class="text-danger small"></span>
+                </div>
 
-        <button type="submit" class="btn btn-success">Submit Request</button>
-        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-    </form>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Quantity" class="form-label fw-bold"></label>
+                        <input asp-for="Quantity" type="number" min="1" class="form-control" />
+                        <span asp-validation-for="Quantity" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Unit" class="form-label fw-bold"></label>
+                        <select asp-for="Unit" class="form-select">
+                            <option value="">Select unit</option>
+                            <option value="Kg">Kilograms (Kg)</option>
+                            <option value="Bags">Bags</option>
+                            <option value="Liters">Liters</option>
+                            <option value="Pieces">Pieces</option>
+                        </select>
+                        <span asp-validation-for="Unit" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DeliveryLocation" class="form-label fw-bold"></label>
+                    <input asp-for="DeliveryLocation" class="form-control" placeholder="Village / town" />
+                    <span asp-validation-for="DeliveryLocation" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="PreferredDate" class="form-label fw-bold"></label>
+                    <input asp-for="PreferredDate" type="date" class="form-control"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="PreferredDate" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-success">Submit Request</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

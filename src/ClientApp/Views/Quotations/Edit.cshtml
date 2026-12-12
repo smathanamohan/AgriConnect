@@ -1,4 +1,4 @@
-﻿@model ClientApp.Models.QuotationVm
+@model ClientApp.Models.QuotationVm
 
 @{
     ViewData["Title"] = "Edit Quotation";
@@ -58,13 +58,9 @@
                     <input asp-for="DeliveryEstimate" class="form-control" />
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="QuotationStatus" class="form-label"></label>
-                    <select asp-for="QuotationStatus" class="form-select">
-                        <option value="Pending">Pending</option>
-                        <option value="Accepted">Accepted</option>
-                        <option value="Rejected">Rejected</option>
-                    </select>
+                <input type="hidden" asp-for="QuotationStatus" />
+                <div class="alert alert-light border small mb-3">
+                    Status: <strong>@(Model.QuotationStatus ?? "Pending")</strong>. Only an agriculture officer can change it.
                 </div>
 
                 <button type="submit" class="btn btn-success">

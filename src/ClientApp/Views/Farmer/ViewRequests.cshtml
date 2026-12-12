@@ -1,23 +1,22 @@
-﻿@model List<ClientApp.Models.FarmerRequestVm>
+@model List<ClientApp.Models.FarmerRequestVm>
 
 @{
     ViewData["Title"] = "My Supply Requests";
+    var quotes = ViewBag.Quotes as Dictionary<int, List<ClientApp.Models.ApprovedQuotationVm>>
+                 ?? new Dictionary<int, List<ClientApp.Models.ApprovedQuotationVm>>();
 }
 
-<div class="container mt-4">
+<div class="container mt-4 farmer-panel">
 
-    <h2>My Supply Requests</h2>
-    <p class="text-muted">View and manage your submitted supply requests.</p>
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <div>
+            <h2>My Supply Requests</h2>
+            <p class="text-muted mb-0">Suppliers send prices for each request. You only see prices an agriculture officer has approved.</p>
+        </div>
+        <a asp-action="CreateRequest" class="btn btn-success">+ New request</a>
+    </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success">@TempData["Success"]</div>
-    }
 
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger">@TempData["Error"]</div>
-    }
 
     @if (ViewBag.Error != null)
     {
@@ -28,6 +27,7 @@
     {
         <div class="alert alert-info">
             You have not submitted any supply requests yet.
+            <a asp-action="CreateRequest" class="alert-link">Create your first request</a>.
         </div>
     }
     else
@@ -44,6 +44,7 @@
                         <th>Delivery Location</th>
                         <th>Preferred Date</th>
                         <th>Status</th>
+                        <th>Verified price</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -79,6 +80,23 @@
                             </td>
 
                             <td>
+                                @if (quotes.TryGetValue(item.RequestId, out var q) && q.Count > 0)
+                                {
+                                    var best = q[0];
+                                    <div class="fw-bold text-success">LKR @best.Price.ToString("N2")</div>
+                                    <div class="small text-muted">@best.SupplierName@(string.IsNullOrWhiteSpace(best.DeliveryEstimate) ? "" : " · " + best.DeliveryEstimate)</div>
+                                    @if (q.Count > 1)
+                                    {
+                                        <div class="small text-muted">+@(q.Count - 1) more approved</div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="small text-muted">Waiting for suppliers and officer</span>
+                                }
+                            </td>
+
+                            <td>
                                 <details class="mb-2">
                                     <summary class="btn btn-sm btn-info text-white">
                                         View
@@ -90,6 +108,16 @@
                                         <p><strong>Location:</strong> @item.DeliveryLocation</p>
                                         <p><strong>Preferred Date:</strong> @item.PreferredDate.ToString("dd MMM yyyy")</p>
                                         <p><strong>Status:</strong> @item.Status</p>
+                                        @if (quotes.TryGetValue(item.RequestId, out var all))
+                                        {
+                                            <p class="mb-1"><strong>Approved quotations:</strong></p>
+                                            <ul class="mb-0 ps-3">
+                                                @foreach (var aq in all)
+                                                {
+                                                    <li>@aq.SupplierName – LKR @aq.Price.ToString("N2") for @aq.AvailableQuantity</li>
+                                                }
+                                            </ul>
+                                        }
                                     </div>
                                 </details>
 

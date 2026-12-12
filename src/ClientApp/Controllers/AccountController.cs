@@ -45,6 +45,10 @@ public class AccountController : Controller
     [HttpPost]
     public async Task<IActionResult> Register(RegisterVm vm)
     {
+        // Anyone can sign up as a Farmer or Supplier; Officers and Admins are created by an Admin
+        if (vm.Role is not ("Farmer" or "Supplier"))
+            ModelState.AddModelError(nameof(vm.Role), "Choose Farmer or Supplier.");
+
         if (!ModelState.IsValid) return View(vm);
 
         var r = await _api.PostAsync<AuthVm>("/gateway/auth/register",

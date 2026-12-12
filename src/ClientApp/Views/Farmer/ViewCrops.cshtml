@@ -1,22 +1,14 @@
-﻿@model List<ClientApp.Models.CropListingVm>
+@model List<ClientApp.Models.CropListingVm>
 
 @{
     ViewData["Title"] = "My Crop Listings";
 }
 
-<div class="container mt-4">
+<div class="container mt-4 farmer-panel">
     <h2>My Crop Listings</h2>
     <p class="text-muted">Manage your published crop listings.</p>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success">@TempData["Success"]</div>
-    }
 
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger">@TempData["Error"]</div>
-    }
 
     @if (ViewBag.Error != null)
     {
@@ -25,7 +17,9 @@
 
     @if (Model == null || Model.Count == 0)
     {
-        <div class="alert alert-info">No crop listings found.</div>
+        <div class="alert alert-info">
+            No crop listings found. <a asp-action="CreateCrop" class="alert-link">Add your first crop</a>.
+        </div>
     }
     else
     {
@@ -52,7 +46,7 @@
                             <td>@item.CropName</td>
                             <td>@item.Quantity</td>
                             <td>@item.Unit</td>
-                            <td>@item.PricePerUnit</td>
+                            <td>@item.PricePerUnit.ToString("N2")</td>
                             <td>@item.Location</td>
                             <td>@item.Description</td>
                             <td>

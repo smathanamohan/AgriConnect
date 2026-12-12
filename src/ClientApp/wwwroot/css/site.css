@@ -634,3 +634,12 @@ tr.ad-inactive .ad-avatar { filter: grayscale(1); opacity: .7; }
 tr.of-row-overdue td { background: #fff7f7; }
 tr.of-row-overdue td:first-child { box-shadow: inset 4px 0 0 #dc2626; }
 div.of-attention { cursor: default; }
+
+/* Farmer list pages: readable white panel on the photo background */
+.farmer-panel {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 26px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+}
+.farmer-panel .table { margin-bottom: 1rem; }

@@ -1,4 +1,4 @@
-﻿@model List<ClientApp.Models.QuotationVm>
+@model List<ClientApp.Models.QuotationVm>
 
 @{
     ViewData["Title"] = "Quotations";
@@ -7,7 +7,7 @@
 <div class="supplier-module-banner"
      style="background-image:url('/images/quotations-banner.png')">
     <h2>Quotations</h2>
-    <p>Manage quotations for farmer requests.</p>
+    <p>Every quotation is checked by an agriculture officer before the farmer sees it.</p>
 </div>
 
 <div class="mt-3">
@@ -60,19 +60,36 @@
                         <td>@item.QuotationId</td>
                         <td>@item.RequestId</td>
                         <td>@item.ProductName</td>
-                        <td>@item.Price</td>
+                        <td>LKR @item.Price.ToString("N2")</td>
                         <td>@item.AvailableQuantity</td>
                         <td>@item.DeliveryEstimate</td>
-                        <td>@item.QuotationStatus</td>
+                        <td>
+                            @{
+                                var st = item.QuotationStatus ?? "Pending";
+                                var (cls, label) = st switch
+                                {
+                                    "Approved" => ("bg-success", "Approved by officer"),
+                                    "Rejected" => ("bg-danger", "Rejected by officer"),
+                                    "Not sent" => ("bg-secondary", "Not sent to officer"),
+                                    _ => ("bg-warning text-dark", "Waiting for officer")
+                                };
+                            }
+                            <span class="badge @cls">@label</span>
+                        </td>
                         <td>
                             <a asp-action="Details"
                                asp-route-id="@item.QuotationId"
                                class="btn btn-sm btn-info">Details</a>
 
+                            @if (item.QuotationStatus is not "Approved" and not "Rejected")
+                            {
                             <a asp-action="Edit"
                                asp-route-id="@item.QuotationId"
                                class="btn btn-sm btn-warning">Edit</a>
+                            }
 
+                            @if (item.QuotationStatus != "Approved")
+                            {
                             <form asp-action="Delete"
                                   asp-route-id="@item.QuotationId"
                                   method="post"
@@ -84,6 +101,7 @@
                                     Delete
                                 </button>
                             </form>
+                            }
                         </td>
                     </tr>
                 }
