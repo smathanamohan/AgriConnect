@@ -1,0 +1,58 @@
+﻿@model ClientApp.Models.CropListingVm
+
+@{
+    ViewData["Title"] = "Edit Crop";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm p-4">
+        <h2>Edit Crop Details</h2>
+        <p class="text-muted">Update your crop listing information.</p>
+
+        <form asp-action="EditCrop" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="CropListingId" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="CropName" class="form-label">Crop Name</label>
+                <input asp-for="CropName" class="form-control" />
+                <span asp-validation-for="CropName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Quantity" class="form-label">Quantity</label>
+                <input asp-for="Quantity" class="form-control" />
+                <span asp-validation-for="Quantity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Unit" class="form-label">Unit</label>
+                <input asp-for="Unit" class="form-control" />
+                <span asp-validation-for="Unit" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PricePerUnit" class="form-label">Price Per Unit</label>
+                <input asp-for="PricePerUnit" class="form-control" />
+                <span asp-validation-for="PricePerUnit" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label">Location</label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-control"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">Update Details</button>
+            <a asp-action="ViewCrops" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

@@ -75,6 +75,80 @@ namespace ClientApp.Controllers
             return View(result.Data ?? new List<FarmerRequestVm>());
         }
 
+
+        [HttpGet]
+        public async Task<IActionResult> EditRequest(int id)
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await _api.GetAsync<List<FarmerRequestVm>>(
+                $"/gateway/farmer/Farmers/requests/{farmerId}");
+
+            if (!result.Ok)
+            {
+                TempData["Error"] = result.Error;
+                return RedirectToAction("ViewRequests");
+            }
+
+            var request = result.Data?.FirstOrDefault(r => r.RequestId == id);
+
+            if (request == null)
+                return NotFound();
+
+            return View(request);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditRequest(FarmerRequestVm vm)
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            if (!ModelState.IsValid)
+                return View(vm);
+
+            vm.FarmerId = farmerId.Value;
+
+            var result = await _api.PutAsync<object>(
+                $"/gateway/farmer/Farmers/requests/{vm.RequestId}", vm);
+
+            if (!result.Ok)
+            {
+                ModelState.AddModelError("", result.Error ?? "Update failed.");
+                return View(vm);
+            }
+
+            TempData["Success"] = "Supply request updated successfully!";
+            return RedirectToAction("ViewRequests");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteRequest(int id)
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await _api.DeleteAsync(
+                $"/gateway/farmer/Farmers/requests/{id}?farmerId={farmerId}");
+
+            if (!result.Ok)
+                TempData["Error"] = result.Error;
+            else
+                TempData["Success"] = "Supply request deleted successfully!";
+
+            return RedirectToAction("ViewRequests");
+        }
+
+
         [HttpGet]
         public async Task<IActionResult> ViewCrops()
         {
@@ -129,6 +203,79 @@ namespace ClientApp.Controllers
 
 
         [HttpGet]
+        public async Task<IActionResult> EditCrop(int id)
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await _api.GetAsync<List<CropListingVm>>(
+                $"/gateway/farmer/Farmers/crops/{farmerId}");
+
+            if (!result.Ok)
+            {
+                TempData["Error"] = result.Error;
+                return RedirectToAction("ViewCrops");
+            }
+
+            var crop = result.Data?.FirstOrDefault(c => c.CropListingId == id);
+
+            if (crop == null)
+                return NotFound();
+
+            return View(crop);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditCrop(CropListingVm vm)
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            if (!ModelState.IsValid)
+                return View(vm);
+
+            vm.FarmerId = farmerId.Value;
+
+            var result = await _api.PutAsync<object>(
+                $"/gateway/farmer/Farmers/crops/{vm.CropListingId}", vm);
+
+            if (!result.Ok)
+            {
+                ModelState.AddModelError("", result.Error ?? "Update failed.");
+                return View(vm);
+            }
+
+            TempData["Success"] = "Crop listing updated successfully!";
+            return RedirectToAction("ViewCrops");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteCrop(int id)
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await _api.DeleteAsync(
+                $"/gateway/farmer/Farmers/crops/{id}?farmerId={farmerId}");
+
+            if (!result.Ok)
+                TempData["Error"] = result.Error;
+            else
+                TempData["Success"] = "Crop listing deleted successfully!";
+
+            return RedirectToAction("ViewCrops");
+        }
+
+
+        [HttpGet]
         public async Task<IActionResult> ViewOrders()
         {
             var farmerId = HttpContext.Session.GetInt32("userId");
@@ -146,6 +293,31 @@ namespace ClientApp.Controllers
             }
 
             return View(result.Data ?? new List<OrderVm>());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ViewCropDetails(int id)
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var result = await _api.GetAsync<List<CropListingVm>>(
+                $"/gateway/farmer/Farmers/crops/{farmerId}");
+
+            if (!result.Ok)
+            {
+                TempData["Error"] = result.Error;
+                return RedirectToAction("ViewCrops");
+            }
+
+            var crop = result.Data?.FirstOrDefault(c => c.CropListingId == id);
+
+            if (crop == null)
+                return NotFound();
+
+            return View(crop);
         }
 
     }
