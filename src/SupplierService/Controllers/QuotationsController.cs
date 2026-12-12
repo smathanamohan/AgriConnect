@@ -59,7 +59,7 @@ namespace SupplierService.Controllers
             await _context.SaveChangesAsync();
 
             // Send the new quotation to the Agriculture Officer for price verification
-            var farmerRequest = await _peers.GetRawFarmerRequestAsync(quotation.RequestId);
+            var farmerRequest = await _peers.GetRawFarmerRequestAsync(quotation.RequestId, Request.Headers.Authorization.ToString());
             int.TryParse(User.FindFirst("userId")?.Value, out var supplierId);
 
             var sent = await _peers.SubmitToOfficerAsync(

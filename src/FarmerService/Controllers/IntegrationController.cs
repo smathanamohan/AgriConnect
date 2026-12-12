@@ -1,4 +1,5 @@
 using FarmerService.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,7 @@ namespace FarmerService.Controllers
     // Endpoints other services call (Supplier and Officer).
     // Kept in its own file so FarmersController stays unchanged.
     [ApiController]
+    [Authorize]
     public class IntegrationController : ControllerBase
     {
         private readonly FarmerDbContext _context;

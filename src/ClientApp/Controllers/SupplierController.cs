@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using ClientApp.Models;
 using ClientApp.Services;
 
@@ -53,9 +53,10 @@ namespace ClientApp.Controllers
                     x.RequestStatus?.Equals("Pending",
                     StringComparison.OrdinalIgnoreCase) == true);
 
+                // "Approved" = an officer approved a quotation for this request
                 model.AcceptedRequests = requests.Data.Count(x =>
-                    x.RequestStatus?.Equals("Accepted",
-                    StringComparison.OrdinalIgnoreCase) == true);
+                    x.RequestStatus?.Equals("Accepted", StringComparison.OrdinalIgnoreCase) == true ||
+                    x.RequestStatus?.Equals("Approved", StringComparison.OrdinalIgnoreCase) == true);
 
                 model.RejectedRequests = requests.Data.Count(x =>
                     x.RequestStatus?.Equals("Rejected",

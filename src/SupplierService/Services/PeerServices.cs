@@ -38,12 +38,21 @@ namespace SupplierService.Services
         private string OfficerUrl => _config["Services:Officer"] ?? "http://localhost:5003";
 
         // All supply requests created by farmers (null when the Farmer service is down)
-        public async Task<List<FarmerRequest>?> GetFarmerRequestsAsync()
+        private async Task<List<FarmerServiceRequest>?> FetchOpenAsync(string bearer)
+        {
+            using var msg = new HttpRequestMessage(HttpMethod.Get, $"{FarmerUrl}/api/Farmers/requests/open");
+            if (AuthenticationHeaderValue.TryParse(bearer, out var auth))
+                msg.Headers.Authorization = auth;
+            using var res = await _http.SendAsync(msg);
+            res.EnsureSuccessStatusCode();
+            return await res.Content.ReadFromJsonAsync<List<FarmerServiceRequest>>();
+        }
+
+        public async Task<List<FarmerRequest>?> GetFarmerRequestsAsync(string bearer)
         {
             try
             {
-                var list = await _http.GetFromJsonAsync<List<FarmerServiceRequest>>(
-                    $"{FarmerUrl}/api/Farmers/requests/open");
+                var list = await FetchOpenAsync(bearer);
 
                 return list?.Select(r => new FarmerRequest
                 {
@@ -63,12 +72,11 @@ namespace SupplierService.Services
             }
         }
 
-        public async Task<FarmerServiceRequest?> GetRawFarmerRequestAsync(int requestId)
+        public async Task<FarmerServiceRequest?> GetRawFarmerRequestAsync(int requestId, string bearer)
         {
             try
             {
-                var list = await _http.GetFromJsonAsync<List<FarmerServiceRequest>>(
-                    $"{FarmerUrl}/api/Farmers/requests/open");
+                var list = await FetchOpenAsync(bearer);
                 return list?.FirstOrDefault(r => r.RequestId == requestId);
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)

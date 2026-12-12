@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using SupplierService.Data;
@@ -26,7 +26,7 @@ namespace SupplierService.Controllers
         [HttpGet]
         public async Task<IActionResult> GetFarmerRequests()
         {
-            var live = await _peers.GetFarmerRequestsAsync();
+            var live = await _peers.GetFarmerRequestsAsync(Request.Headers.Authorization.ToString());
             if (live != null)
                 return Ok(live.OrderByDescending(r => r.RequestId));
 
@@ -37,7 +37,7 @@ namespace SupplierService.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetFarmerRequest(int id)
         {
-            var live = await _peers.GetFarmerRequestsAsync();
+            var live = await _peers.GetFarmerRequestsAsync(Request.Headers.Authorization.ToString());
             var request = live != null
                 ? live.FirstOrDefault(r => r.RequestId == id)
                 : await _context.FarmerRequests.FindAsync(id);
