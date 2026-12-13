@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -17,15 +18,34 @@
 
     <style>
 
+            /* Main Layout */
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                background-color: #f4f6f8;
+                font-family: "Segoe UI", Arial, sans-serif;
+            }
+
             /* Sidebar Design */
 
             .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 245px;
+                height: 100vh;
                 background: #064b36;
                 color: white;
                 display: flex;
                 flex-direction: column;
-                min-height: 100vh;
+                overflow-y: auto;
                 padding: 0 14px 15px;
+                z-index: 1000;
             }
 
                 .sidebar .brand {
@@ -131,10 +151,42 @@
                         width: 20px;
                     }
 
+            .account-toggle {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                padding: 12px 13px;
+                color: #e1eee6;
+                background: transparent;
+                border: none;
+                border-radius: 7px;
+                font-size: 15px;
+                font-family: "Segoe UI", Arial, sans-serif;
+                text-align: left;
+                cursor: pointer;
+            }
+
+                .account-toggle:hover {
+                    background: rgba(255,255,255,.12);
+                    color: white;
+                }
+
+                .account-toggle i {
+                    font-size: 18px;
+                    width: 22px;
+                    text-align: center;
+                }
+
             .account-arrow {
                 margin-left: auto;
                 font-size: 12px !important;
                 width: auto !important;
+                transition: transform .2s;
+            }
+
+            .account-toggle[aria-expanded="true"] .account-arrow {
+                transform: rotate(180deg);
             }
 
             /* Sidebar Logout */
@@ -152,6 +204,7 @@
                 font-size: 14px;
                 font-family: "Segoe UI", Arial, sans-serif;
                 text-align: left;
+                cursor: pointer;
             }
 
                 .sidebar-logout i {
@@ -164,6 +217,21 @@
                     background: rgba(255,255,255,.12);
                     color: white;
                 }
+
+            /* Main Area */
+
+            .main-area {
+                margin-left: 245px;
+                width: calc(100% - 245px);
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .page-content {
+                flex: 1;
+                padding: 20px;
+            }
 
             /* Supplier Profile */
 
@@ -248,7 +316,30 @@
                 text-align: left;
             }
 
+            /* Footer */
+
+            .page-footer {
+                padding: 15px 20px;
+                text-align: center;
+                color: #6c757d;
+            }
+
+                .page-footer p {
+                    margin: 0;
+                }
+
+            /* Mobile View */
+
             @@media (max-width: 576px) {
+
+                .sidebar {
+                    width: 200px;
+                }
+
+                .main-area {
+                    margin-left: 200px;
+                    width: calc(100% - 200px);
+                }
 
                 .profile-name {
                     font-size: 12px;
@@ -262,6 +353,10 @@
                 .supplier-profile .profile-button {
                     padding: 6px;
                     gap: 6px;
+                }
+
+                .page-content {
+                    padding: 12px;
                 }
             }
 
@@ -280,6 +375,7 @@
                 <span>AgriConnect</span>
             </a>
             <small>Supplier Panel</small>
+
         </div>
 
         <!-- Main Navigation -->
@@ -337,17 +433,21 @@
         <ul class="list-unstyled sidebar-menu">
 
             <li>
-                <a href="#accountSubMenu"
-                   data-bs-toggle="collapse"
-                   role="button"
-                   aria-expanded="false"
-                   aria-controls="accountSubMenu">
+
+                <button class="account-toggle"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#accountSubMenu"
+                        aria-expanded="false"
+                        aria-controls="accountSubMenu">
 
                     <i class="bi bi-gear"></i>
+
                     <span class="menu-text">Account Settings</span>
+
                     <i class="bi bi-chevron-down account-arrow"></i>
 
-                </a>
+                </button>
 
                 <ul class="collapse list-unstyled" id="accountSubMenu">
 
@@ -373,6 +473,7 @@
                     </li>
 
                 </ul>
+
             </li>
 
             <!-- Logout -->
@@ -401,8 +502,6 @@
         <!-- Top Header -->
 
         <header class="top-header">
-
-            <!-- Global Search -->
 
             <div class="search-container">
 

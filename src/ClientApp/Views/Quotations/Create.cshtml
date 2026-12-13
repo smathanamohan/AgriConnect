@@ -5,106 +5,203 @@
     var requests = ViewBag.Requests as List<ClientApp.Models.SupplierFarmerRequestVm> ?? new();
 }
 
-<div style="
-    min-height: 85vh;
-    padding: 35px 15px;
-    background-image: linear-gradient(rgba(240,248,240,0.05), rgba(240,248,240,0.05)), url('/images/create-product-bg.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    ">
+<style>
+    .create-quotation-page {
+        min-height: 85vh;
+        padding: 35px 15px;
+        background-image: linear-gradient( rgba(240, 248, 240, 0.05), rgba(240, 248, 240, 0.05) ), url('/images/create-product-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
 
-    <div class="container">
+    .create-quotation-container {
+        max-width: 850px;
+        margin: auto;
+    }
 
-        <div class="card p-4 mx-auto" style="max-width: 750px;">
+    .quotation-heading {
+        text-align: center;
+        color: #064b36;
+        margin-bottom: 25px;
+    }
 
-            <h2 class="text-success mb-1">Create Quotation</h2>
-            <p class="text-muted mb-4">
-                Your price goes to an agriculture officer first. The farmer sees it only after the officer approves it.
-            </p>
+        .quotation-heading h2 {
+            font-weight: 700;
+        }
 
-            @if (ViewBag.Error != null)
-            {
-                <div class="alert alert-danger">@ViewBag.Error</div>
-            }
+    .quotation-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+    }
 
-            <form asp-action="Create" method="post">
+    .quotation-card-header {
+        background: #2e8b45;
+        color: white;
+        padding: 18px 25px;
+    }
 
-<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        .quotation-card-header h4 {
+            margin: 0;
+            font-weight: 600;
+        }
 
-                <div class="mb-3">
-                    <label asp-for="RequestId" class="form-label"></label>
-                    <select asp-for="RequestId" class="form-select" id="requestSelect">
-                        <option value="0">Choose a farmer request</option>
-                        @foreach (var r in requests)
-                        {
-                            <option value="@r.RequestId"
-                                    data-product="@r.ProductName"
-                                    data-qty="@r.Quantity"
-                                    selected="@(r.RequestId == Model?.RequestId)">
-                                #@r.RequestId · @r.ProductName × @r.Quantity · @r.FarmerName@(string.IsNullOrWhiteSpace(r.DeliveryLocation) ? "" : " · " + r.DeliveryLocation)
-                            </option>
-                        }
-                    </select>
-                    <span asp-validation-for="RequestId" class="text-danger small"></span>
-                    @if (ViewBag.RequestsError != null)
-                    {
-                        <div class="small text-danger mt-1">Farmer requests could not be loaded: @ViewBag.RequestsError</div>
-                    }
-                    else if (requests.Count == 0)
-                    {
-                        <div class="small text-muted mt-1">There are no open farmer requests right now.</div>
-                    }
-                </div>
+    .quotation-card-body {
+        padding: 30px;
+    }
 
-                <div class="mb-3">
-                    <label asp-for="SupplierName" class="form-label">Supplier Name</label>
-                    <input asp-for="SupplierName" class="form-control" />
-                    <span asp-validation-for="SupplierName" class="text-danger small"></span>
-                </div>
+    .quotation-card .form-label {
+        font-weight: 600;
+        color: #064b36;
+    }
 
-                <div class="mb-3">
-                    <label asp-for="ProductName" class="form-label">Product Name</label>
-                    <input asp-for="ProductName" class="form-control" />
-                    <span asp-validation-for="ProductName" class="text-danger small"></span>
-                </div>
+    .quotation-card .form-control,
+    .quotation-card .form-select {
+        min-height: 45px;
+        border: 1px solid #b8c9bc;
+        border-radius: 6px;
+    }
 
-                <div class="mb-3">
-                    <label asp-for="Price" class="form-label">Price</label>
-                    <input asp-for="Price" type="number" step="0.01" class="form-control" />
-                    <span asp-validation-for="Price" class="text-danger small"></span>
-                </div>
+        .quotation-card .form-control:focus,
+        .quotation-card .form-select:focus {
+            border-color: #2e8b45;
+            box-shadow: 0 0 0 0.15rem rgba(46, 139, 69, 0.15);
+        }
 
-                <div class="mb-3">
-                    <label asp-for="AvailableQuantity" class="form-label">Available Quantity</label>
-                    <input asp-for="AvailableQuantity" type="number" class="form-control" />
-                    <span asp-validation-for="AvailableQuantity" class="text-danger small"></span>
-                </div>
+    .quotation-save-btn {
+        background: #2e8b45;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+    }
 
-                <div class="mb-3">
-                    <label asp-for="DeliveryEstimate" class="form-label">Delivery Estimate</label>
-                    <input asp-for="DeliveryEstimate" class="form-control" placeholder="Example: 2 days" />
-                    <span asp-validation-for="DeliveryEstimate" class="text-danger small"></span>
-                </div>
+        .quotation-save-btn:hover {
+            background: #064b36;
+            color: white;
+        }
 
-                <div class="alert alert-light border small mb-3">
-                    Status: <strong>Pending</strong>. It changes to Approved or Rejected when the officer decides.
-                </div>
+    .quotation-cancel-btn {
+        background: #6c757d;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
 
-                <button type="submit" class="btn btn-success">
-                    Send Quotation
-                </button>
+        .quotation-cancel-btn:hover {
+            background: #565e64;
+            color: white;
+        }
 
-                <a asp-action="Index" class="btn btn-secondary">
-                    Cancel
-                </a>
+    @@media (max-width: 576px) {
+        .quotation-card-body {
+            padding: 20px;
+        }
+    }
+</style>
 
-            </form>
+<div class="create-quotation-page">
 
+    <div class="create-quotation-container">
+
+        <div class="quotation-heading">
+            <h2>Create Quotation</h2>
+            <p>Enter quotation information for the farmer request.</p>
+        </div>
+
+        <div class="quotation-card">
+
+            <div class="quotation-card-header">
+                <h4>Quotation Information</h4>
+            </div>
+
+            <div class="quotation-card-body">
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                <form asp-action="Create" method="post">
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="RequestId" class="form-label">
+                                Request ID
+                            </label>
+                            <input asp-for="RequestId" type="number" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SupplierName" class="form-label">
+                                Supplier Name
+                            </label>
+                            <input asp-for="SupplierName" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ProductName" class="form-label">
+                                Product Name
+                            </label>
+                            <input asp-for="ProductName" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Price" class="form-label">
+                                Price
+                            </label>
+                            <input asp-for="Price" type="number" step="0.01" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="AvailableQuantity" class="form-label">
+                                Available Quantity
+                            </label>
+                            <input asp-for="AvailableQuantity" type="number" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DeliveryEstimate" class="form-label">
+                                Delivery Estimate
+                            </label>
+                            <input asp-for="DeliveryEstimate" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="QuotationStatus" class="form-label">
+                                Status
+                            </label>
+                            <select asp-for="QuotationStatus" class="form-select">
+                                <option value="Pending">Pending</option>
+                                <option value="Accepted">Accepted</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+                    <button type="submit" class="quotation-save-btn">
+                        Save Quotation
+                    </button>
+
+                    <a asp-action="Index" class="quotation-cancel-btn">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
         </div>
 
     </div>
-
 </div>
 
 @section Scripts {

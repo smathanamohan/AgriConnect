@@ -4,43 +4,165 @@
     ViewData["Title"] = "Delivery Details";
 }
 
-<div style="
-    min-height: 85vh;
-    padding: 35px 15px;
-    background-image: linear-gradient(rgba(240,248,240,0.05), rgba(240,248,240,0.05)), url('/images/create-product-bg.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    ">
+<style>
+    .delivery-details-page {
+        min-height: 85vh;
+        padding: 35px 15px;
+        background-image: linear-gradient( rgba(240, 248, 240, 0.05), rgba(240, 248, 240, 0.05) ), url('/images/create-product-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
 
-    <div class="container">
+    .delivery-details-container {
+        max-width: 850px;
+        margin: auto;
+    }
 
-        <div class="card p-4 mx-auto" style="max-width: 750px;">
+    .delivery-details-heading {
+        text-align: center;
+        color: #064b36;
+        margin-bottom: 25px;
+    }
 
-            <h2 class="text-success mb-4">Delivery Details</h2>
+        .delivery-details-heading h2 {
+            font-weight: 700;
+        }
 
-            <p><strong>Delivery ID:</strong> @Model.DeliveryId</p>
-            <p><strong>Quotation ID:</strong> @Model.QuotationId</p>
-            <p><strong>Location:</strong> @Model.DeliveryLocation</p>
-            <p><strong>Date:</strong> @Model.DeliveryDate?.ToString("dd/MM/yyyy")</p>
-            <p><strong>Status:</strong> @Model.DeliveryStatus</p>
+    .delivery-details-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+    }
 
-            <div class="mt-3">
+    .delivery-details-header {
+        background: #2e8b45;
+        color: white;
+        padding: 18px 25px;
+    }
 
-                <a asp-action="Edit"
-                   asp-route-id="@Model.DeliveryId"
-                   class="btn btn-success">
-                    Edit
-                </a>
+        .delivery-details-header h4 {
+            margin: 0;
+            font-weight: 600;
+        }
 
-                <a asp-action="Index" class="btn btn-secondary">
-                    Back
+    .delivery-details-body {
+        padding: 30px;
+    }
+
+    .delivery-info-box {
+        background: #e8f5e9;
+        border: 2px solid #a5cda9;
+        border-radius: 8px;
+        padding: 16px;
+        height: 100%;
+        box-shadow: 0 2px 5px rgba(46, 139, 69, 0.10);
+    }
+
+        .delivery-info-box strong {
+            color: #064b36;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .delivery-info-box p {
+            color: #263b2b;
+            margin: 0;
+            overflow-wrap: break-word;
+            font-weight: 500;
+        }
+
+    .delivery-back-btn {
+        background: #6c757d;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+        .delivery-back-btn:hover {
+            background: #565e64;
+            color: white;
+        }
+
+    @@media (max-width: 576px) {
+        .delivery-details-body {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="delivery-details-page">
+
+    <div class="delivery-details-container">
+
+        <div class="delivery-details-heading">
+            <h2>Delivery Details</h2>
+            <p>View complete delivery information.</p>
+        </div>
+
+        <div class="delivery-details-card">
+
+            <div class="delivery-details-header">
+                <h4>Delivery Information</h4>
+            </div>
+
+            <div class="delivery-details-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <div class="delivery-info-box">
+                            <strong>Delivery ID</strong>
+                            <p>@Model.DeliveryId</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="delivery-info-box">
+                            <strong>Quotation ID</strong>
+                            <p>@Model.QuotationId</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="delivery-info-box">
+                            <strong>Delivery Location</strong>
+                            <p>
+                                @(Model.DeliveryLocation ?? "Not specified")
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="delivery-info-box">
+                            <strong>Delivery Date</strong>
+                            <p>
+                                @(Model.DeliveryDate?.ToString("dd-MM-yyyy HH:mm") ?? "Not specified")
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="delivery-info-box">
+                            <strong>Delivery Status</strong>
+                            <p>
+                                @(Model.DeliveryStatus ?? "Not specified")
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <a asp-action="Index" class="delivery-back-btn">
+                    Back to Deliveries
                 </a>
 
             </div>
-
         </div>
 
     </div>
-
 </div>

@@ -4,29 +4,150 @@
     ViewData["Title"] = "Request Details";
 }
 
-<div class="supplier-module-banner"
-     style="background-image:url('/images/farmer-requests-banner.png')">
-    <h2>Farmer Request Details</h2>
-    <p>View farmer request information.</p>
-</div>
+<style>
+    .request-details-page {
+        min-height: 85vh;
+        padding: 35px 15px;
+        background-image: linear-gradient( rgba(240, 248, 240, 0.05), rgba(240, 248, 240, 0.05) ), url('/images/create-product-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
 
-<div class="card p-4 mt-4">
+    .request-details-container {
+        max-width: 850px;
+        margin: auto;
+    }
 
-    <p><strong>Request ID:</strong> @Model.RequestId</p>
-    <p><strong>Farmer:</strong> @Model.FarmerName</p>
-    <p><strong>Product:</strong> @Model.ProductName</p>
-    <p><strong>Quantity:</strong> @Model.Quantity</p>
-    <p><strong>Delivery Location:</strong> @Model.DeliveryLocation</p>
-    <p><strong>Preferred Date:</strong> @Model.PreferredDate?.ToString("dd/MM/yyyy")</p>
-    <p><strong>Status:</strong> @Model.RequestStatus</p>
+    .request-details-heading {
+        text-align: center;
+        color: #064b36;
+        margin-bottom: 25px;
+    }
 
-    <div>
-        <a asp-action="Edit"
-           asp-route-id="@Model.RequestId"
-           class="btn btn-success">Edit</a>
+        .request-details-heading h2 {
+            font-weight: 700;
+        }
 
-        <a asp-action="Index"
-           class="btn btn-secondary">Back</a>
+    .request-details-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .request-details-header {
+        background: #2e8b45;
+        color: white;
+        padding: 18px 25px;
+    }
+
+        .request-details-header h4 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+    .request-details-body {
+        padding: 30px;
+    }
+
+        .request-details-body dt {
+            color: #064b36;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-top: 12px;
+        }
+
+        .request-details-body dd {
+            color: #263b2b;
+            background: #e8f5e9;
+            border: 2px solid #a5cda9;
+            border-radius: 7px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            min-height: 45px;
+        }
+
+    .request-back-btn {
+        background: #6c757d;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+        .request-back-btn:hover {
+            background: #565e64;
+            color: white;
+        }
+
+    @@media (max-width: 576px) {
+        .request-details-body {
+            padding: 20px;
+        }
+
+            .request-details-body dt {
+                margin-bottom: 5px;
+            }
+
+            .request-details-body dd {
+                padding: 10px;
+            }
+    }
+</style>
+
+<div class="request-details-page">
+
+    <div class="request-details-container">
+
+        <div class="request-details-heading">
+            <h2>Farmer Request Details</h2>
+            <p>View farmer request information.</p>
+        </div>
+
+        <div class="request-details-card">
+
+            <div class="request-details-header">
+                <h4>Request Information</h4>
+            </div>
+
+            <div class="request-details-body">
+
+                <dl class="row">
+
+                    <dt class="col-sm-4">Request ID</dt>
+                    <dd class="col-sm-8">@Model.RequestId</dd>
+
+                    <dt class="col-sm-4">Farmer</dt>
+                    <dd class="col-sm-8">@Model.FarmerName</dd>
+
+                    <dt class="col-sm-4">Product</dt>
+                    <dd class="col-sm-8">@Model.ProductName</dd>
+
+                    <dt class="col-sm-4">Quantity</dt>
+                    <dd class="col-sm-8">@Model.Quantity</dd>
+
+                    <dt class="col-sm-4">Delivery Location</dt>
+                    <dd class="col-sm-8">@Model.DeliveryLocation</dd>
+
+                    <dt class="col-sm-4">Preferred Date</dt>
+                    <dd class="col-sm-8">
+                        @Model.PreferredDate?.ToString("dd/MM/yyyy")
+                    </dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">@Model.RequestStatus</dd>
+
+                </dl>
+
+                <hr />
+
+                <a asp-action="Index" class="request-back-btn">
+                    Back to Farmer Requests
+                </a>
+
+            </div>
+        </div>
+
     </div>
-
 </div>

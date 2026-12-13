@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using ClientApp.Models;
 using ClientApp.Services;
 
@@ -36,40 +37,6 @@ namespace ClientApp.Controllers
                 return NotFound();
 
             return View(result.Data);
-        }
-
-        public async Task<IActionResult> Edit(int id)
-        {
-            var result = await _api.GetAsync<SupplierFarmerRequestVm>(
-                $"/gateway/supplier/farmerrequests/{id}");
-
-            if (!result.Ok || result.Data == null)
-                return NotFound();
-
-            return View(result.Data);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Edit(
-            int id, SupplierFarmerRequestVm model)
-        {
-            if (id != model.RequestId)
-                return BadRequest();
-
-            if (!ModelState.IsValid)
-                return View(model);
-
-            var result = await _api.PutAsync<SupplierFarmerRequestVm>(
-                $"/gateway/supplier/farmerrequests/{id}", model);
-
-            if (!result.Ok)
-            {
-                ViewBag.Error = result.Error;
-                return View(model);
-            }
-
-            TempData["Success"] = "Farmer request updated successfully.";
-            return RedirectToAction(nameof(Index));
         }
     }
 }

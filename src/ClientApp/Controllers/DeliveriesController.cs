@@ -125,22 +125,5 @@ namespace ClientApp.Controllers
             TempData["Success"] = "Delivery updated successfully.";
             return RedirectToAction(nameof(Index));
         }
-
-        [HttpPost]
-        public async Task<IActionResult> Delete(int id)
-        {
-            var check = CheckSupplier();
-            if (check != null) return check;
-
-            var result = await _api.DeleteAsync(
-                $"/gateway/supplier/deliveries/{id}");
-
-            if (!result.Ok)
-                TempData["Error"] = result.Error;
-            else
-                TempData["Success"] = "Delivery deleted successfully.";
-
-            return RedirectToAction(nameof(Index));
-        }
     }
 }

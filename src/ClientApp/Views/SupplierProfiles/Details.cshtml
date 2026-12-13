@@ -4,20 +4,83 @@
     ViewData["Title"] = "Supplier Details";
 }
 
-<div style="
-    min-height: 85vh;
-    padding: 35px 15px;
-    background-image: linear-gradient(rgba(240,248,240,0.05), rgba(240,248,240,0.05)), url('/images/supplier-details-bg.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    ">
+<style>
+    .supplier-details-page {
+        min-height: 85vh;
+        padding: 45px 25px;
+        background-image: linear-gradient( rgba(235, 245, 235, 0.08), rgba(235, 245, 235, 0.08) ), url('/images/supplier-details-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
 
+    .supplier-details-card {
+        max-width: 750px;
+        margin: auto;
+        padding: 30px;
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+
+    .supplier-details-header {
+        background: #2e8b45;
+        color: white;
+        padding: 18px 25px;
+        margin: -30px -30px 25px -30px;
+    }
+
+        .supplier-details-header h2 {
+            color: white !important;
+            font-weight: 700;
+            margin: 0;
+        }
+
+    .supplier-details-card dt {
+        color: #285c36;
+        font-weight: 600;
+        padding: 10px;
+    }
+
+    .supplier-details-card dd {
+        color: #263b2b;
+        background: #e8f5e9;
+        border: 2px solid #a5cda9;
+        border-radius: 7px;
+        padding: 12px 15px;
+        margin-bottom: 12px;
+        min-height: 45px;
+        box-shadow: 0 2px 5px rgba(46, 139, 69, 0.10);
+    }
+
+    .supplier-details-buttons {
+        margin-top: 25px;
+    }
+
+    @@media (max-width: 576px) {
+        .supplier-details-page {
+            padding: 25px 12px;
+        }
+
+        .supplier-details-card {
+            padding: 20px;
+        }
+
+        .supplier-details-header {
+            margin: -20px -20px 25px -20px;
+        }
+    }
+</style>
+
+<div class="supplier-details-page">
     <div class="container">
 
-        <div class="card p-4 mx-auto" style="max-width: 750px;">
+        <div class="supplier-details-card">
 
-            <h2 class="text-success mb-4">Supplier Details</h2>
+            <div class="supplier-details-header">
+                <h2>Supplier Details</h2>
+            </div>
 
             <dl class="row">
 
@@ -47,7 +110,7 @@
 
             </dl>
 
-            <div class="mt-3">
+            <div class="supplier-details-buttons">
 
                 <a asp-action="Edit"
                    asp-route-id="@Model.SupplierProfileId"
@@ -62,7 +125,5 @@
             </div>
 
         </div>
-
     </div>
-
 </div>
