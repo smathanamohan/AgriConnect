@@ -64,11 +64,28 @@ public class ApiClient
         try
         {
             using var doc = JsonDocument.Parse(text);
-            if (doc.RootElement.ValueKind == JsonValueKind.Object &&
-                doc.RootElement.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String)
-                return m.GetString()!;
+            var root = doc.RootElement;
+            if (root.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(root.GetString()))
+                return root.GetString()!;
+            if (root.ValueKind == JsonValueKind.Object)
+            {
+                if (root.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String)
+                    return m.GetString()!;
+                // ASP.NET validation problem: show the first field error
+                if (root.TryGetProperty("errors", out var errs) && errs.ValueKind == JsonValueKind.Object)
+                    foreach (var field in errs.EnumerateObject())
+                        if (field.Value.ValueKind == JsonValueKind.Array && field.Value.GetArrayLength() > 0)
+                            return field.Value[0].GetString() ?? "Please check the details you entered.";
+            }
         }
-        catch (JsonException) { /* not JSON, fall through */ }
+        catch (JsonException)
+        {
+            // Plain-text message from a service, e.g. BadRequest("Farmer not found.")
+            var plain = text?.Trim();
+            if ((int)code is >= 400 and < 500 && (int)code is not 401 and not 403 && (int)code != 404
+                && !string.IsNullOrEmpty(plain) && plain.Length <= 300 && !plain.StartsWith("<"))
+                return plain;
+        }
 
         return (int)code switch
         {

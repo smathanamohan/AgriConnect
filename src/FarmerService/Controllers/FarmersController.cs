@@ -1,5 +1,6 @@
-﻿using FarmerService.Data;
+using FarmerService.Data;
 using FarmerService.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ namespace FarmerService.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]   // every call needs the JWT issued by the Admin service
     public class FarmersController : ControllerBase
     {
         private readonly FarmerDbContext _context;
@@ -35,6 +37,7 @@ namespace FarmerService.Controllers
             return Ok(farmers);
         }
 
+        [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> AddFarmer(Farmer farmer)
         {
@@ -69,6 +72,7 @@ namespace FarmerService.Controllers
             });
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> Login(FarmerLogin login)
         {

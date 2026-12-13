@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using ClientApp.Models;
 using ClientApp.Services;
 
@@ -57,12 +57,34 @@ namespace ClientApp.Controllers
             return View(result.Data ?? new List<QuotationVm>());
         }
 
-        public IActionResult Create()
+        // Open farmer requests for the "Farmer request" dropdown
+        private async Task LoadRequestsAsync()
+        {
+            var r = await _api.GetAsync<List<SupplierFarmerRequestVm>>("/gateway/supplier/farmerrequests");
+            ViewBag.Requests = (r.Data ?? new List<SupplierFarmerRequestVm>())
+                .Where(x => !string.Equals(x.RequestStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (!r.Ok) ViewBag.RequestsError = r.Error;
+        }
+
+        public async Task<IActionResult> Create(int? requestId)
         {
             var access = CheckSupplier();
             if (access != null) return access;
 
-            return View();
+            await LoadRequestsAsync();
+            var model = new QuotationVm
+            {
+                RequestId = requestId ?? 0,
+                SupplierName = HttpContext.Session.GetString("name") ?? ""
+            };
+            var req = (ViewBag.Requests as List<SupplierFarmerRequestVm>)?.FirstOrDefault(x => x.RequestId == requestId);
+            if (req != null)
+            {
+                model.ProductName = req.ProductName;
+                model.AvailableQuantity = req.Quantity;
+            }
+            return View(model);
         }
 
         [HttpPost]
@@ -72,18 +94,25 @@ namespace ClientApp.Controllers
             if (access != null) return access;
 
             if (!ModelState.IsValid)
+            {
+                await LoadRequestsAsync();
                 return View(model);
+            }
 
+            model.QuotationStatus = "Pending";
             var result = await _api.PostAsync<QuotationVm>(
                 "/gateway/supplier/quotations", model);
 
             if (!result.Ok)
             {
                 ViewBag.Error = result.Error;
+                await LoadRequestsAsync();
                 return View(model);
             }
 
-            TempData["Success"] = "Quotation created successfully.";
+            TempData["Success"] = result.Data?.QuotationStatus == "Not sent"
+                ? "Quotation saved, but the Officer service could not be reached. It is marked \"Not sent\"."
+                : "Quotation sent. An agriculture officer will check the price before the farmer sees it.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -137,6 +166,23 @@ namespace ClientApp.Controllers
             }
 
             TempData["Success"] = "Quotation updated successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var access = CheckSupplier();
+            if (access != null) return access;
+
+            var result = await _api.DeleteAsync(
+                $"/gateway/supplier/quotations/{id}");
+
+            if (!result.Ok)
+                TempData["Error"] = result.Error;
+            else
+                TempData["Success"] = "Quotation deleted successfully.";
+
             return RedirectToAction(nameof(Index));
         }
     }

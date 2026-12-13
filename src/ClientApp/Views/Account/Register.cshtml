@@ -45,8 +45,9 @@
                 <select asp-for="Role" class="form-select">
                     <option value="Farmer">Farmer</option>
                     <option value="Supplier">Supplier</option>
-                    <option value="Officer">Officer</option>
                 </select>
+                <div class="form-text">Officer and Admin accounts are created by an administrator.</div>
+                <span asp-validation-for="Role" class="text-danger small"></span>
             </div>
             <button type="submit" class="btn btn-success w-100 py-2">Register</button>
             <p class="text-center text-muted mt-3 mb-0">

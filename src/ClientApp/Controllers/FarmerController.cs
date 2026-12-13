@@ -1,4 +1,4 @@
-﻿using ClientApp.Models;
+using ClientApp.Models;
 using ClientApp.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,8 +13,54 @@ namespace ClientApp.Controllers
             _api = api;
         }
 
-        public IActionResult Index()
+        // Only farmers may use these pages; other roles go back to their own home page
+        public override void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context)
         {
+            var role = HttpContext.Session.GetString("role");
+            if (role != null && !string.Equals(role, "Farmer", StringComparison.OrdinalIgnoreCase))
+                context.Result = RedirectToAction("Index", "Home");
+            base.OnActionExecuting(context);
+        }
+
+        // Makes sure this farmer (Admin service user id) exists in the Farmer service database
+        private async Task EnsureFarmerAsync(int farmerId)
+        {
+            var me = await _api.GetAsync<ProfileVm>("/gateway/auth/me");
+            var name = me.Data?.Name ?? HttpContext.Session.GetString("name") ?? "Farmer";
+            var email = me.Data?.Email ?? $"farmer{farmerId}@agriconnect.local";
+            await _api.PostAsync<object>("/gateway/farmer/Farmers/ensure",
+                new { farmerId, fullName = name, email });
+        }
+
+        // Officer-approved quotations for this farmer's requests, keyed by request id
+        private async Task<Dictionary<int, List<ApprovedQuotationVm>>> ApprovedQuotationsAsync(IEnumerable<int> requestIds)
+        {
+            var ids = requestIds.ToHashSet();
+            var r = await _api.GetAsync<List<ApprovedQuotationVm>>("/gateway/supplier/quotations/approved");
+            if (!r.Ok || r.Data == null) return new();
+            return r.Data.Where(q => ids.Contains(q.RequestId))
+                         .GroupBy(q => q.RequestId)
+                         .ToDictionary(g => g.Key, g => g.OrderBy(q => q.Price).ToList());
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            var requests = await _api.GetAsync<List<FarmerRequestVm>>($"/gateway/farmer/Farmers/requests/{farmerId}");
+            var crops = await _api.GetAsync<List<CropListingVm>>($"/gateway/farmer/Farmers/crops/{farmerId}");
+            var orders = await _api.GetAsync<List<OrderVm>>($"/gateway/farmer/Farmers/orders/{farmerId}");
+
+            var list = requests.Data ?? new List<FarmerRequestVm>();
+            ViewBag.RequestCount = list.Count;
+            ViewBag.PendingCount = list.Count(x => x.Status == "Pending");
+            ViewBag.ApprovedCount = list.Count(x => x.Status == "Approved");
+            ViewBag.CropCount = crops.Data?.Count ?? 0;
+            ViewBag.OrderCount = orders.Data?.Count ?? 0;
+            ViewBag.ServiceDown = !requests.Ok;
+
             return View();
         }
 
@@ -41,6 +87,7 @@ namespace ClientApp.Controllers
                 return View(vm);
 
             vm.FarmerId = farmerId.Value;
+            await EnsureFarmerAsync(farmerId.Value);
 
             var result = await _api.PostAsync<object>(
                 "/gateway/farmer/Farmers/requests", vm);
@@ -51,8 +98,8 @@ namespace ClientApp.Controllers
                 return View(vm);
             }
 
-            TempData["Success"] = "Supply request submitted successfully!";
-            return RedirectToAction("Index");
+            TempData["Success"] = "Supply request submitted. Suppliers can now send quotations for it.";
+            return RedirectToAction("ViewRequests");
         }
 
         [HttpGet]
@@ -72,7 +119,10 @@ namespace ClientApp.Controllers
                 return View(new List<FarmerRequestVm>());
             }
 
-            return View(result.Data ?? new List<FarmerRequestVm>());
+            var data = (result.Data ?? new List<FarmerRequestVm>())
+                .OrderByDescending(r => r.RequestId).ToList();
+            ViewBag.Quotes = await ApprovedQuotationsAsync(data.Select(r => r.RequestId));
+            return View(data);
         }
 
 
@@ -187,6 +237,7 @@ namespace ClientApp.Controllers
                 return View(vm);
 
             vm.FarmerId = farmerId.Value;
+            await EnsureFarmerAsync(farmerId.Value);
 
             var result = await _api.PostAsync<object>(
                 "/gateway/farmer/Farmers/crops", vm);
