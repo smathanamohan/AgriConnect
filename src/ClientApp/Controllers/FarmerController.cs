@@ -122,7 +122,58 @@ namespace ClientApp.Controllers
             var data = (result.Data ?? new List<FarmerRequestVm>())
                 .OrderByDescending(r => r.RequestId).ToList();
             ViewBag.Quotes = await ApprovedQuotationsAsync(data.Select(r => r.RequestId));
+
+            // Requests that already have an order (so the button changes to "Ordered")
+            var orders = await _api.GetAsync<List<OrderVm>>($"/gateway/farmer/Farmers/orders/{farmerId}");
+            ViewBag.OrderedIds = (orders.Data ?? new List<OrderVm>()).Select(o => o.RequestId).ToHashSet();
             return View(data);
+        }
+
+        // Farmer accepts an officer-approved quotation and places the order
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> PlaceOrder(int requestId, int quotationId)
+        {
+            var farmerId = HttpContext.Session.GetInt32("userId");
+            if (farmerId == null)
+                return RedirectToAction("Login", "Account");
+
+            // Price and address come from the services, never from the browser
+            var quotes = await ApprovedQuotationsAsync(new[] { requestId });
+            var quote = quotes.TryGetValue(requestId, out var list)
+                ? list.FirstOrDefault(q => q.QuotationId == quotationId)
+                : null;
+            if (quote == null)
+            {
+                TempData["Error"] = "This quotation is not approved by an officer, so it cannot be ordered.";
+                return RedirectToAction("ViewRequests");
+            }
+
+            var requests = await _api.GetAsync<List<FarmerRequestVm>>($"/gateway/farmer/Farmers/requests/{farmerId}");
+            var request = requests.Data?.FirstOrDefault(r => r.RequestId == requestId);
+            if (request == null)
+            {
+                TempData["Error"] = "Supply request not found.";
+                return RedirectToAction("ViewRequests");
+            }
+
+            var result = await _api.PostAsync<object>("/gateway/farmer/Farmers/orders", new
+            {
+                farmerId = farmerId.Value,
+                requestId,
+                totalAmount = quote.Price,
+                deliveryAddress = request.DeliveryLocation,
+                orderStatus = "Confirmed"
+            });
+
+            if (!result.Ok)
+            {
+                TempData["Error"] = result.Error;
+                return RedirectToAction("ViewRequests");
+            }
+
+            TempData["Success"] = $"Order placed with {quote.SupplierName} for LKR {quote.Price:N2}.";
+            return RedirectToAction("ViewOrders");
         }
 
 

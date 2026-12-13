@@ -6,7 +6,7 @@
 
 <div class="container mt-4 farmer-panel">
     <h2>My Orders</h2>
-    <p class="text-muted">View your confirmed orders.</p>
+    <p class="text-muted">Orders you placed from officer-approved quotations.</p>
 
     @if (ViewBag.Error != null)
     {
@@ -16,7 +16,8 @@
     @if (Model == null || Model.Count == 0)
     {
         <div class="alert alert-info">
-            No orders found.
+            No orders yet. When an officer approves a price, press <strong>Place order</strong> on
+            <a asp-action="ViewRequests" class="alert-link">My Supply Requests</a>.
         </div>
     }
     else

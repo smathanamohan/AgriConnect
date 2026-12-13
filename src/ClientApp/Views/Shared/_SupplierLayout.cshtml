@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>@ViewData["Title"] - AgriConnect Supplier</title>
+    <link rel="icon" type="image/png" href="~/images/favicon.png" />
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -36,6 +37,20 @@
                     margin-bottom: 20px;
                 }
 
+                    .sidebar .brand .brand-link {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        color: white;
+                        text-decoration: none;
+                    }
+
+                    .sidebar .brand .brand-logo {
+                        height: 38px;
+                        width: auto;
+                        object-fit: contain;
+                    }
+
                     .sidebar .brand > i {
                         color: #a5d66c;
                         margin-right: 8px;
@@ -47,7 +62,7 @@
                         font-size: 12px;
                         font-weight: 400;
                         margin-top: 5px;
-                        padding-left: 30px;
+                        padding-left: 48px;
                     }
 
             .sidebar-menu {
@@ -260,7 +275,10 @@
     <div class="sidebar">
 
         <div class="brand">
-            <i class="bi bi-flower1"></i>AgriConnect
+            <a asp-controller="Supplier" asp-action="Index" class="brand-link">
+                <img src="~/images/logo.png" alt="AgriConnect logo" class="brand-logo" />
+                <span>AgriConnect</span>
+            </a>
             <small>Supplier Panel</small>
         </div>
 

@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "My Supply Requests";
+    var ordered = ViewBag.OrderedIds as HashSet<int> ?? new HashSet<int>();
     var quotes = ViewBag.Quotes as Dictionary<int, List<ClientApp.Models.ApprovedQuotationVm>>
                  ?? new Dictionary<int, List<ClientApp.Models.ApprovedQuotationVm>>();
 }
@@ -88,6 +89,22 @@
                                     @if (q.Count > 1)
                                     {
                                         <div class="small text-muted">+@(q.Count - 1) more approved</div>
+                                    }
+                                    @if (ordered.Contains(item.RequestId))
+                                    {
+                                        <a asp-action="ViewOrders" class="badge bg-success text-decoration-none mt-1">Ordered</a>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="PlaceOrder" method="post" class="mt-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="requestId" value="@item.RequestId" />
+                                            <input type="hidden" name="quotationId" value="@best.QuotationId" />
+                                            <button type="submit" class="btn btn-sm btn-success"
+                                                    onclick="return confirm('Place an order with this supplier?')">
+                                                Place order
+                                            </button>
+                                        </form>
                                     }
                                 }
                                 else
