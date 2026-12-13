@@ -42,10 +42,7 @@ public class ApiClient
             var text = await res.Content.ReadAsStringAsync();
 
             if (res.IsSuccessStatusCode)
-            {
-                T? data = string.IsNullOrWhiteSpace(text) ? default : JsonSerializer.Deserialize<T>(text, Json);
-                return new ApiResult<T>(true, data, null, (int)res.StatusCode);
-            }
+                return new ApiResult<T>(true, ReadData<T>(text), null, (int)res.StatusCode);
 
             return new ApiResult<T>(false, default, ErrorText(res.StatusCode, text), (int)res.StatusCode);
         }
@@ -56,6 +53,24 @@ public class ApiClient
         catch (TaskCanceledException)
         {
             return new ApiResult<T>(false, default, "The service took too long to respond.", 0);
+        }
+    }
+
+    // Some services answer a success with plain text (e.g. "Supply request updated successfully.")
+    // instead of JSON. That is still a success, so never crash on it.
+    private static T? ReadData<T>(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return default;
+        try
+        {
+            return JsonSerializer.Deserialize<T>(text, Json);
+        }
+        catch (JsonException)
+        {
+            if (typeof(T) == typeof(string))
+                return (T)(object)text;
+            return default;
         }
     }
 
