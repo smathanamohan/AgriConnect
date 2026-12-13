@@ -1,71 +1,221 @@
-﻿@model List<ClientApp.Models.SupplierFarmerRequestVm>
+﻿@model IEnumerable<ClientApp.Models.SupplierFarmerRequestVm>
 
 @{
     ViewData["Title"] = "Farmer Requests";
 }
 
-<div class="supplier-module-banner"
-     style="background-image:url('/images/farmer-requests-banner.png')">
-    <h2>Farmer Requests</h2>
-    <p>View and manage requests from farmers.</p>
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+<style>
+    .requests-banner {
+        background: linear-gradient( 90deg, rgba(235, 248, 235, 0.35), rgba(235, 248, 235, 0.15), rgba(235, 248, 235, 0.02) ), url('/images/farmer-requests-banner.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        border-left: 5px solid #198754;
+        border-radius: 8px;
+        padding: 30px;
+        min-height: 155px;
+        margin-bottom: 25px;
+    }
+
+    .requests-title {
+        color: #043d2b;
+        font-weight: 700;
+        text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+
+    .requests-banner p {
+        color: #263b30;
+        font-size: 16px;
+        font-weight: 600;
+        text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9);
+    }
+
+    .requests-card {
+        border: 1px solid #dce7df;
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: white;
+    }
+
+    .requests-card-header {
+        background-color: white;
+        padding: 18px 22px;
+        border-bottom: 1px solid #dce7df;
+        color: #064b36;
+    }
+
+    .requests-table {
+        width: 100%;
+        min-width: 1050px;
+        margin-bottom: 0;
+        border-collapse: collapse;
+    }
+
+        .requests-table thead th {
+            background-color: #08713b !important;
+            color: white !important;
+            padding: 15px 12px;
+            font-weight: 600;
+            border: 1px solid #d0ded5 !important;
+            white-space: nowrap;
+        }
+
+        .requests-table td {
+            padding: 13px 12px;
+            vertical-align: middle;
+            border: 1px solid #dce5df;
+        }
+
+        .requests-table tbody tr:nth-child(even) {
+            background-color: #f5f9f6;
+        }
+
+        .requests-table tbody tr:hover {
+            background-color: #eaf4ed;
+        }
+
+    .request-id,
+    .request-date,
+    .request-quantity {
+        white-space: nowrap;
+    }
+
+    .request-status {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 20px;
+        background-color: #e8f5e9;
+        color: #08713b;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .request-action {
+        white-space: nowrap;
+        text-align: center;
+    }
+
+        .request-action .btn {
+            background-color: #08713b;
+            border-color: #08713b;
+            color: white;
+        }
+
+            .request-action .btn:hover {
+                background-color: #064b36;
+                border-color: #064b36;
+            }
+
+    @@media (max-width: 768px) {
+        .requests-banner {
+            min-height: 155px;
+            padding: 22px;
+        }
+    }
+</style>
+
+<!-- Farmer Requests Banner -->
+<div class="requests-banner">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 h-100">
+        <div>
+            <h2 class="requests-title mb-1">
+                <i class="bi bi-clipboard-check"></i> Farmer Requests
+            </h2>
+
+            <p class="mb-0">
+                View and manage product requests from farmers
+            </p>
+        </div>
+    </div>
 </div>
 
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success mt-3">
-        @TempData["Success"]
-    </div>
-}
+<!-- Farmer Requests List -->
+<div class="requests-card shadow-sm">
 
-@if (ViewBag.Error != null)
-{
-    <div class="alert alert-danger mt-3">
-        @ViewBag.Error
+    <div class="requests-card-header">
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-list-ul"></i> Farmer Requests List
+        </h5>
     </div>
-}
 
-<div class="card p-3 mt-4">
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table requests-table table-hover">
+
             <thead>
                 <tr>
-                    <th>Farmer</th>
-                    <th>Product</th>
+                    <th>Request ID</th>
+                    <th>Farmer Name</th>
+                    <th>Product Name</th>
                     <th>Quantity</th>
-                    <th>Location</th>
+                    <th>Delivery Location</th>
                     <th>Preferred Date</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th>Request Status</th>
+                    <th class="text-center">Action</th>
                 </tr>
             </thead>
 
             <tbody>
-                @foreach (var item in Model)
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var request in Model)
+                    {
+                        <tr>
+                            <td class="request-id">
+                                @request.RequestId
+                            </td>
+
+                            <td>
+                                @request.FarmerName
+                            </td>
+
+                            <td>
+                                @request.ProductName
+                            </td>
+
+                            <td class="request-quantity">
+                                @request.Quantity
+                            </td>
+
+                            <td>
+                                @request.DeliveryLocation
+                            </td>
+
+                            <td class="request-date">
+                                @(request.PreferredDate?.ToString("dd-MM-yyyy") ?? "Not specified")
+                            </td>
+
+                            <td>
+                                <span class="request-status">
+                                    @request.RequestStatus
+                                </span>
+                            </td>
+
+                            <td class="request-action">
+                                <a asp-action="Details"
+                                   asp-route-id="@request.RequestId"
+                                   class="btn btn-sm">
+                                    <i class="bi bi-eye"></i> Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
                 {
                     <tr>
-                        <td>@item.FarmerName</td>
-                        <td>@item.ProductName</td>
-                        <td>@item.Quantity</td>
-                        <td>@item.DeliveryLocation</td>
-                        <td>@item.PreferredDate?.ToString("dd/MM/yyyy")</td>
-                        <td>@item.RequestStatus</td>
-                        <td>
-                            <a asp-action="Details"
-                               asp-route-id="@item.RequestId"
-                               class="btn btn-sm btn-info">Details</a>
-
-                            <a asp-action="Edit"
-                               asp-route-id="@item.RequestId"
-                               class="btn btn-sm btn-warning">Edit</a>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            No farmer requests available.
                         </td>
                     </tr>
                 }
             </tbody>
+
         </table>
     </div>
 
-    @if (!Model.Any())
-    {
-        <p>No farmer requests available.</p>
-    }
 </div>

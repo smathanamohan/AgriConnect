@@ -30,40 +30,45 @@
     /* Welcome Banner */
 
     .welcome-banner {
-        min-height: 195px;
-        padding: 30px;
-        margin-bottom: 20px;
+        min-height: 175px;
+        padding: 20px;
+        margin-bottom: 16px;
         border-radius: 10px;
-        background-image: linear-gradient(90deg, rgba(0, 48, 29, .84), rgba(0, 48, 29, .12)), url('/images/dashboard-banner.png');
+        background-image: linear-gradient( 90deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.48) 30%, rgba(255,255,255,0.20) 50%, rgba(255,255,255,0.00) 72% ), url('/images/dashboard-banner.png');
         background-size: cover;
         background-position: center;
         display: flex;
         align-items: center;
-        color: white;
+        color: #064b36;
     }
 
         .welcome-banner h2 {
-            font-size: 28px;
-            font-weight: 700;
+            font-size: 31px;
+            font-weight: 800;
+            color: #064b36;
             margin-bottom: 12px;
         }
 
         .welcome-banner p {
-            font-size: 15px;
-            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #174b32;
+            margin-bottom: 10px;
         }
 
         .welcome-banner h6 {
-            font-size: 13px;
-            font-weight: 600;
+            font-size: 14px;
+            font-weight: 700;
+            color: #087443;
         }
 
     /* Statistics Cards */
 
     .stat-card {
-        min-height: 115px;
+        height: 98px;
+        min-height: 98px;
         border: 1px solid #9db9a2;
-        border-radius: 10px;
+        border-radius: 9px;
         overflow: hidden;
         transition: transform .2s;
     }
@@ -73,7 +78,11 @@
         }
 
         .stat-card .card-body {
-            padding: 12px 15px;
+            height: 100%;
+            padding: 4px 7px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
     .stat-products {
@@ -97,28 +106,28 @@
     }
 
     .stat-title {
-        font-size: 13px;
+        font-size: 11px;
         font-weight: 700;
         color: #263b32;
-        margin-bottom: 6px;
+        margin-bottom: 1px;
     }
 
     .stat-number {
-        font-size: 26px;
+        font-size: 20px;
         font-weight: 700;
-        line-height: 1.2;
-        margin-bottom: 6px;
+        line-height: 1.1;
+        margin-bottom: 1px;
         color: #263b32 !important;
     }
 
     .stat-icon {
-        width: 42px;
-        height: 42px;
+        width: 30px;
+        height: 30px;
         display: flex;
         justify-content: center;
         align-items: center;
-        border-radius: 10px;
-        font-size: 21px;
+        border-radius: 8px;
+        font-size: 16px;
     }
 
     .stat-products .stat-icon {
@@ -142,7 +151,7 @@
     }
 
     .stat-link {
-        font-size: 12px;
+        font-size: 10px;
         font-weight: 700;
         text-decoration: none;
     }
@@ -203,7 +212,7 @@
     }
 
     .quick-heading {
-        background: linear-gradient(110deg, #087443 0%, #168653 25%, #80b99a 48%, #d9eadc 68%, #ffffff 100%);
+        background: linear-gradient( 110deg, #087443 0%, #168653 25%, #80b99a 48%, #d9eadc 68%, #ffffff 100% );
         color: #fff;
         padding: 12px 17px;
         display: flex;
@@ -409,7 +418,7 @@
         height: 170px;
         position: relative;
         border-bottom: 1px solid #c8d8cb;
-        background: repeating-linear-gradient(to bottom, #c8d8cb 0px, #c8d8cb 1px, transparent 1px, transparent 34px);
+        background: repeating-linear-gradient( to bottom, #c8d8cb 0px, #c8d8cb 1px, transparent 1px, transparent 34px );
         display: flex;
         justify-content: space-around;
         align-items: end;
@@ -529,13 +538,23 @@
 
     @@media (max-width: 768px) {
         .welcome-banner {
-            min-height: 165px;
-            padding: 22px;
+            min-height: 155px;
+            padding: 15px;
+            background-position: center;
         }
 
             .welcome-banner h2 {
-                font-size: 22px;
+                font-size: 21px;
             }
+
+            .welcome-banner p {
+                font-size: 13px;
+            }
+
+        .stat-card {
+            height: 98px;
+            min-height: 98px;
+        }
 
         .quick-card {
             height: 80px;

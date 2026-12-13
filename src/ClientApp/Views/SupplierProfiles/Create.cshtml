@@ -4,20 +4,78 @@
     ViewData["Title"] = "Add Supplier Details";
 }
 
-<div style="
-    min-height: 85vh;
-    padding: 35px 15px;
-    background-image: linear-gradient(rgba(240,248,240,0.05), rgba(240,248,240,0.05)), url('/images/supplier-details-bg.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    ">
+<style>
+    .supplier-create-page {
+        min-height: 85vh;
+        padding: 45px 25px;
+        background-image: linear-gradient( rgba(235, 245, 235, 0.08), rgba(235, 245, 235, 0.08) ), url('/images/supplier-details-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
 
+    .supplier-create-card {
+        max-width: 750px;
+        margin: auto;
+        padding: 30px;
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+
+    .supplier-create-header {
+        background: #2e8b45;
+        color: white;
+        padding: 18px 25px;
+        margin: -30px -30px 25px -30px;
+    }
+
+        .supplier-create-header h2 {
+            color: white !important;
+            font-weight: 700;
+            margin: 0;
+        }
+
+    .supplier-create-card .form-label {
+        color: #285c36;
+        font-weight: 600;
+    }
+
+    .supplier-create-card .form-control {
+        border: 1px solid #ceddce;
+        border-radius: 5px;
+        padding: 10px;
+    }
+
+        .supplier-create-card .form-control:focus {
+            border-color: #2e8b45;
+            box-shadow: 0 0 0 0.15rem rgba(46, 139, 69, 0.15);
+        }
+
+    @@media (max-width: 576px) {
+        .supplier-create-page {
+            padding: 25px 12px;
+        }
+
+        .supplier-create-card {
+            padding: 20px;
+        }
+
+        .supplier-create-header {
+            margin: -20px -20px 25px -20px;
+        }
+    }
+</style>
+
+<div class="supplier-create-page">
     <div class="container">
 
-        <div class="card p-4 mx-auto" style="max-width: 750px;">
+        <div class="supplier-create-card">
 
-            <h2 class="text-success mb-4">Add Supplier Details</h2>
+            <div class="supplier-create-header">
+                <h2>Add Supplier Details</h2>
+            </div>
 
             @if (ViewBag.Error != null)
             {
@@ -76,8 +134,7 @@
                     <span asp-validation-for="ContactAddress" class="text-danger"></span>
                 </div>
 
-                <div class="mt-3">
-
+                <div class="mt-4">
                     <button type="submit" class="btn btn-success">
                         Save Details
                     </button>
@@ -85,15 +142,12 @@
                     <a asp-action="Index" class="btn btn-secondary">
                         Cancel
                     </a>
-
                 </div>
 
             </form>
 
         </div>
-
     </div>
-
 </div>
 
 @section Scripts {

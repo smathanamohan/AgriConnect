@@ -1,67 +1,218 @@
 ﻿@model ClientApp.Models.DeliveryVm
 
 @{
-    ViewData["Title"] = "Add Delivery";
+    ViewData["Title"] = "Create Delivery";
 }
 
-<div style="
-    min-height: 85vh;
-    padding: 35px 15px;
-    background-image: linear-gradient(rgba(240,248,240,0.05), rgba(240,248,240,0.05)), url('/images/create-product-bg.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    ">
+<style>
+    .create-delivery-page {
+        min-height: 85vh;
+        padding: 35px 15px;
+        background-image: linear-gradient( rgba(240, 248, 240, 0.05), rgba(240, 248, 240, 0.05) ), url('/images/create-product-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
 
-    <div class="container">
+    .delivery-container {
+        max-width: 850px;
+        margin: auto;
+    }
 
-        <div class="card p-4 mx-auto" style="max-width: 750px;">
+    .delivery-heading {
+        text-align: center;
+        color: #064b36;
+        margin-bottom: 25px;
+    }
 
-            <h2 class="text-success mb-4">Add Delivery</h2>
+        .delivery-heading h2 {
+            font-weight: 700;
+        }
 
-            @if (ViewBag.Error != null)
-            {
-                <div class="alert alert-danger">@ViewBag.Error</div>
-            }
+    .delivery-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+    }
 
-            <form asp-action="Create" method="post">
+    .delivery-card-header {
+        background: #2e8b45;
+        color: white;
+        padding: 18px 25px;
+    }
 
-                <div class="mb-3">
-                    <label asp-for="QuotationId" class="form-label"></label>
-                    <input asp-for="QuotationId" type="number" class="form-control" />
-                </div>
+        .delivery-card-header h4 {
+            margin: 0;
+            font-weight: 600;
+        }
 
-                <div class="mb-3">
-                    <label asp-for="DeliveryLocation" class="form-label"></label>
-                    <input asp-for="DeliveryLocation" class="form-control" />
-                </div>
+    .delivery-card-body {
+        padding: 30px;
+    }
 
-                <div class="mb-3">
-                    <label asp-for="DeliveryDate" class="form-label"></label>
-                    <input asp-for="DeliveryDate" type="date" class="form-control" />
-                </div>
+    .delivery-card .form-label {
+        font-weight: 600;
+        color: #064b36;
+    }
 
-                <div class="mb-3">
-                    <label asp-for="DeliveryStatus" class="form-label"></label>
-                    <select asp-for="DeliveryStatus" class="form-select">
-                        <option value="Pending">Pending</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-                </div>
+    .delivery-card .form-control,
+    .delivery-card .form-select {
+        min-height: 45px;
+        border: 1px solid #b8c9bc;
+        border-radius: 6px;
+    }
 
-                <button type="submit" class="btn btn-success">
-                    Save Delivery
-                </button>
+        .delivery-card .form-control:focus,
+        .delivery-card .form-select:focus {
+            border-color: #2e8b45;
+            box-shadow: 0 0 0 0.15rem rgba(46, 139, 69, 0.15);
+        }
 
-                <a asp-action="Index" class="btn btn-secondary">
-                    Cancel
-                </a>
+    .delivery-save-btn {
+        background: #2e8b45;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+    }
 
-            </form>
+        .delivery-save-btn:hover {
+            background: #064b36;
+            color: white;
+        }
 
+    .delivery-cancel-btn {
+        background: #6c757d;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+        .delivery-cancel-btn:hover {
+            background: #565e64;
+            color: white;
+        }
+
+    @@media (max-width: 576px) {
+        .delivery-card-body {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="create-delivery-page">
+
+    <div class="delivery-container">
+
+        <div class="delivery-heading">
+            <h2>Create Delivery</h2>
+            <p>Enter delivery information.</p>
+        </div>
+
+        <div class="delivery-card">
+
+            <div class="delivery-card-header">
+                <h4>Delivery Information</h4>
+            </div>
+
+            <div class="delivery-card-body">
+
+                <form asp-action="Create" method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="QuotationId" class="form-label">
+                                Quotation ID
+                            </label>
+
+                            <input asp-for="QuotationId"
+                                   type="number"
+                                   min="1"
+                                   class="form-control"
+                                   placeholder="Enter quotation ID" />
+
+                            <span asp-validation-for="QuotationId"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DeliveryLocation" class="form-label">
+                                Delivery Location
+                            </label>
+
+                            <input asp-for="DeliveryLocation"
+                                   class="form-control"
+                                   placeholder="Enter delivery location" />
+
+                            <span asp-validation-for="DeliveryLocation"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DeliveryDate" class="form-label">
+                                Delivery Date
+                            </label>
+
+                            <input asp-for="DeliveryDate"
+                                   type="datetime-local"
+                                   class="form-control" />
+
+                            <span asp-validation-for="DeliveryDate"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DeliveryStatus" class="form-label">
+                                Delivery Status
+                            </label>
+
+                            <select asp-for="DeliveryStatus"
+                                    class="form-select">
+
+                                <option value="">Select Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Delivered">Delivered</option>
+
+                            </select>
+
+                            <span asp-validation-for="DeliveryStatus"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+                    <button type="submit" class="delivery-save-btn">
+                        Save Delivery
+                    </button>
+
+                    <a asp-action="Index" class="delivery-cancel-btn">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
         </div>
 
     </div>
-
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

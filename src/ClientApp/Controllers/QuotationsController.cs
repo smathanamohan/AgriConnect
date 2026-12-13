@@ -139,22 +139,5 @@ namespace ClientApp.Controllers
             TempData["Success"] = "Quotation updated successfully.";
             return RedirectToAction(nameof(Index));
         }
-
-        [HttpPost]
-        public async Task<IActionResult> Delete(int id)
-        {
-            var access = CheckSupplier();
-            if (access != null) return access;
-
-            var result = await _api.DeleteAsync(
-                $"/gateway/supplier/quotations/{id}");
-
-            if (!result.Ok)
-                TempData["Error"] = result.Error;
-            else
-                TempData["Success"] = "Quotation deleted successfully.";
-
-            return RedirectToAction(nameof(Index));
-        }
     }
 }

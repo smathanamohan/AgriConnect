@@ -45,18 +45,6 @@ namespace SupplierService.Controllers
             return Ok(request);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateFarmerRequest(int id, FarmerRequest request)
-        {
-            if (id != request.RequestId)
-                return BadRequest();
-
-            _context.Entry(request).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-
-            return Ok(request);
-        }
-
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteFarmerRequest(int id)
         {

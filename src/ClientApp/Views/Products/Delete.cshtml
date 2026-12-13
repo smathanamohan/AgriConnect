@@ -4,63 +4,219 @@
     ViewData["Title"] = "Delete Product";
 }
 
-<div style="
-    min-height: 85vh;
-    padding: 35px 15px;
-    background-image: linear-gradient(rgba(240,248,240,0.05), rgba(240,248,240,0.05)), url('/images/create-product-bg.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    ">
+<style>
+    .delete-page {
+        min-height: 85vh;
+        padding: 35px 15px;
+        background-image: linear-gradient( rgba(240, 248, 240, 0.05), rgba(240, 248, 240, 0.05) ), url('/images/create-product-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .delete-card {
+        max-width: 850px;
+        margin: auto;
+        background: rgba(255, 255, 255, 0.97);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.20);
+    }
+
+    .delete-header {
+        background: #dc3545;
+        color: white;
+        padding: 20px 30px;
+    }
+
+        .delete-header h2 {
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .delete-header p {
+            margin: 0;
+            font-size: 14px;
+            color: #fff;
+        }
+
+    .delete-content {
+        padding: 30px;
+    }
+
+    .delete-warning {
+        background: #fff3cd;
+        border: 1px solid #ffca2c;
+        color: #664d03;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 25px;
+        font-weight: 500;
+    }
+
+    .product-heading {
+        color: #064b36;
+        font-size: 23px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #dce8df;
+    }
+
+    .detail-box {
+        margin-bottom: 18px;
+    }
+
+        .detail-box label {
+            display: block;
+            color: #064b36;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .detail-box input,
+        .detail-box textarea {
+            width: 100%;
+            background-color: #edf4ef;
+            border: 1px solid #b8cfc0;
+            border-radius: 5px;
+            padding: 11px 13px;
+            color: #333;
+            font-weight: 400;
+            outline: none;
+            box-shadow: none;
+        }
+
+        .detail-box textarea {
+            min-height: 85px;
+            resize: none;
+        }
+
+    .delete-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+        .delete-buttons .btn {
+            min-width: 150px;
+            padding: 11px 18px;
+            font-weight: 600;
+        }
+
+    @@media (max-width: 576px) {
+        .delete-content {
+            padding: 20px;
+        }
+
+        .delete-buttons {
+            flex-direction: column;
+        }
+
+            .delete-buttons .btn {
+                width: 100%;
+            }
+    }
+</style>
+
+<div class="delete-page">
 
     <div class="container">
 
-        <div class="card p-4 mx-auto" style="max-width: 750px;">
+        <div class="delete-card">
 
-            <h2 class="text-danger mb-4">Delete Product</h2>
-
-            <div class="alert alert-warning">
-                Are you sure you want to delete this product?
+            <div class="delete-header">
+                <h2>
+                    <i class="bi bi-trash"></i> Delete Product
+                </h2>
+                <p>Remove product from your inventory</p>
             </div>
 
-            <dl class="row">
+            <div class="delete-content">
 
-                <dt class="col-sm-3">Product ID</dt>
-                <dd class="col-sm-9">@Model.ProductId</dd>
+                <div class="delete-warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <strong>Warning!</strong>
+                    Are you sure you want to delete this product?
+                </div>
 
-                <dt class="col-sm-3">Supplier Name</dt>
-                <dd class="col-sm-9">@Model.SupplierName</dd>
+                <h3 class="product-heading">
+                    @Model.ProductName
+                </h3>
 
-                <dt class="col-sm-3">Product Name</dt>
-                <dd class="col-sm-9">@Model.ProductName</dd>
+                <div class="row">
 
-                <dt class="col-sm-3">Category</dt>
-                <dd class="col-sm-9">@Model.Category</dd>
+                    <div class="col-md-6">
+                        <div class="detail-box">
+                            <label>Product ID</label>
+                            <input type="text" value="@Model.ProductId" readonly />
+                        </div>
+                    </div>
 
-                <dt class="col-sm-3">Quantity</dt>
-                <dd class="col-sm-9">@Model.Quantity</dd>
+                    <div class="col-md-6">
+                        <div class="detail-box">
+                            <label>Supplier Name</label>
+                            <input type="text" value="@Model.SupplierName" readonly />
+                        </div>
+                    </div>
 
-                <dt class="col-sm-3">Unit Price</dt>
-                <dd class="col-sm-9">@Model.UnitPrice</dd>
+                    <div class="col-md-6">
+                        <div class="detail-box">
+                            <label>Product Name</label>
+                            <input type="text" value="@Model.ProductName" readonly />
+                        </div>
+                    </div>
 
-            </dl>
+                    <div class="col-md-6">
+                        <div class="detail-box">
+                            <label>Category</label>
+                            <input type="text" value="@Model.Category" readonly />
+                        </div>
+                    </div>
 
-            <form asp-action="Delete"
-                  asp-route-id="@Model.ProductId"
-                  method="post">
+                    <div class="col-md-6">
+                        <div class="detail-box">
+                            <label>Quantity</label>
+                            <input type="text" value="@Model.Quantity" readonly />
+                        </div>
+                    </div>
 
-                <button type="submit" class="btn btn-danger">
-                    Delete Product
-                </button>
+                    <div class="col-md-6">
+                        <div class="detail-box">
+                            <label>Unit Price</label>
+                            <input type="text" value="@Model.UnitPrice" readonly />
+                        </div>
+                    </div>
 
-                <a asp-action="Index" class="btn btn-secondary">
-                    Cancel
-                </a>
+                    <div class="col-12">
+                        <div class="detail-box">
+                            <label>Description</label>
+                            <textarea readonly>@Model.Description</textarea>
+                        </div>
+                    </div>
 
-            </form>
+                </div>
 
+                <form asp-action="Delete"
+                      asp-route-id="@Model.ProductId"
+                      method="post">
+
+                    <div class="delete-buttons">
+
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Confirm Delete
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
         </div>
-
     </div>
-
 </div>

@@ -4,62 +4,196 @@
     ViewData["Title"] = "Product Details";
 }
 
-<div style="
-    min-height: 85vh;
-    padding: 35px 15px;
-    background-image: linear-gradient(rgba(240,248,240,0.05), rgba(240,248,240,0.05)), url('/images/create-product-bg.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    ">
+<style>
+    .details-product-page {
+        min-height: 85vh;
+        padding: 35px 15px;
+        background: linear-gradient( rgba(240, 248, 240, 0.05), rgba(240, 248, 240, 0.05) ), url('/images/create-product-bg.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
 
-    <div class="container">
+    .details-product-container {
+        max-width: 850px;
+        margin: 0 auto;
+    }
 
-        <div class="card p-4 mx-auto" style="max-width: 750px;">
+    .details-product-heading {
+        text-align: center;
+        margin-bottom: 25px;
+    }
 
-            <h2 class="text-success mb-4">Product Details</h2>
+        .details-product-heading h2 {
+            color: #216b36;
+            font-weight: bold;
+        }
 
-            <dl class="row">
+        .details-product-heading p {
+            color: #333;
+            font-size: 17px;
+        }
 
-                <dt class="col-sm-3">Product ID</dt>
-                <dd class="col-sm-9">@Model.ProductId</dd>
+    .details-product-card {
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+    }
 
-                <dt class="col-sm-3">Supplier Name</dt>
-                <dd class="col-sm-9">@Model.SupplierName</dd>
+    .details-product-card-header {
+        background: #2e8b45;
+        color: white;
+        padding: 18px 25px;
+    }
 
-                <dt class="col-sm-3">Product Name</dt>
-                <dd class="col-sm-9">@Model.ProductName</dd>
+        .details-product-card-header h4 {
+            margin: 0;
+            font-weight: bold;
+        }
 
-                <dt class="col-sm-3">Category</dt>
-                <dd class="col-sm-9">@Model.Category</dd>
+    .details-product-card-body {
+        padding: 30px;
+    }
 
-                <dt class="col-sm-3">Quantity</dt>
-                <dd class="col-sm-9">@Model.Quantity</dd>
+    .details-list {
+        margin-bottom: 0;
+    }
 
-                <dt class="col-sm-3">Unit Price</dt>
-                <dd class="col-sm-9">@Model.UnitPrice</dd>
+        .details-list dt {
+            color: #216b36;
+            font-weight: 700;
+            padding: 13px 10px;
+        }
 
-                <dt class="col-sm-3">Description</dt>
-                <dd class="col-sm-9">@Model.Description</dd>
+        .details-list dd {
+            color: #263b2b;
+            background: #e8f5e9;
+            border: 2px solid #a5cda9;
+            border-radius: 7px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            min-height: 45px;
+            box-shadow: 0 2px 5px rgba(46, 139, 69, 0.10);
+        }
 
-            </dl>
+    .details-description {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
 
-            <div class="mt-3">
+    .btn-edit {
+        background: #2e8b45;
+        color: white;
+        border: none;
+        padding: 11px 25px;
+        border-radius: 7px;
+        font-weight: 600;
+        text-decoration: none;
+    }
 
-                <a asp-action="Edit"
-                   asp-route-id="@Model.ProductId"
-                   class="btn btn-success">
-                    Edit
-                </a>
+        .btn-edit:hover {
+            background: #216b36;
+            color: white;
+        }
 
-                <a asp-action="Index" class="btn btn-secondary">
-                    Back
-                </a>
+    .btn-back {
+        background: #6c757d;
+        color: white;
+        padding: 11px 25px;
+        border-radius: 7px;
+        font-weight: 600;
+        text-decoration: none;
+    }
 
+        .btn-back:hover {
+            background: #545b62;
+            color: white;
+        }
+
+    @@media (max-width: 576px) {
+        .details-product-page {
+            padding: 20px 10px;
+            background-attachment: scroll;
+        }
+
+        .details-product-card-body {
+            padding: 20px;
+        }
+
+        .details-product-heading h2 {
+            font-size: 25px;
+        }
+
+        .details-list dt {
+            padding: 8px 5px;
+        }
+
+        .details-list dd {
+            padding: 10px;
+        }
+    }
+</style>
+
+<div class="details-product-page">
+
+    <div class="details-product-container">
+
+        <div class="details-product-heading">
+            <h2>Product Details</h2>
+            <p>View your agricultural product information</p>
+        </div>
+
+        <div class="details-product-card">
+
+            <div class="details-product-card-header">
+                <h4>Product Information</h4>
             </div>
 
+            <div class="details-product-card-body">
+
+                <dl class="row details-list">
+
+                    <dt class="col-sm-3">Product ID</dt>
+                    <dd class="col-sm-9">@Model.ProductId</dd>
+
+                    <dt class="col-sm-3">Supplier Name</dt>
+                    <dd class="col-sm-9">@Model.SupplierName</dd>
+
+                    <dt class="col-sm-3">Product Name</dt>
+                    <dd class="col-sm-9">@Model.ProductName</dd>
+
+                    <dt class="col-sm-3">Category</dt>
+                    <dd class="col-sm-9">@Model.Category</dd>
+
+                    <dt class="col-sm-3">Quantity</dt>
+                    <dd class="col-sm-9">@Model.Quantity</dd>
+
+                    <dt class="col-sm-3">Unit Price</dt>
+                    <dd class="col-sm-9">@Model.UnitPrice</dd>
+
+                    <dt class="col-sm-3">Description</dt>
+                    <dd class="col-sm-9 details-description">@Model.Description</dd>
+
+                </dl>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a asp-action="Index" class="btn-back">
+                        Back
+                    </a>
+
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.ProductId"
+                       class="btn-edit">
+                        Edit
+                    </a>
+
+                </div>
+
+            </div>
         </div>
 
     </div>
-
 </div>
