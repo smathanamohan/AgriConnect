@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
@@ -21,23 +22,28 @@ namespace SupplierService.Controllers
             _peers = peers;
         }
 
-        // Farmer requests now come live from the Farmer service (its database owns them).
-        // If the Farmer service is stopped, the locally stored requests are shown instead.
+        // Farmer requests come live from the Farmer service.
+        // If the Farmer service is stopped, locally stored requests are shown.
         [HttpGet]
         public async Task<IActionResult> GetFarmerRequests()
         {
-            var live = await _peers.GetFarmerRequestsAsync(Request.Headers.Authorization.ToString());
+            var live = await _peers.GetFarmerRequestsAsync(
+                Request.Headers.Authorization.ToString());
+
             if (live != null)
                 return Ok(live.OrderByDescending(r => r.RequestId));
 
             var requests = await _context.FarmerRequests.ToListAsync();
+
             return Ok(requests);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetFarmerRequest(int id)
         {
-            var live = await _peers.GetFarmerRequestsAsync(Request.Headers.Authorization.ToString());
+            var live = await _peers.GetFarmerRequestsAsync(
+                Request.Headers.Authorization.ToString());
+
             var request = live != null
                 ? live.FirstOrDefault(r => r.RequestId == id)
                 : await _context.FarmerRequests.FindAsync(id);
@@ -52,23 +58,10 @@ namespace SupplierService.Controllers
         public async Task<IActionResult> CreateFarmerRequest(FarmerRequest request)
         {
             _context.FarmerRequests.Add(request);
+
             await _context.SaveChangesAsync();
 
             return Ok(request);
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteFarmerRequest(int id)
-        {
-            var request = await _context.FarmerRequests.FindAsync(id);
-
-            if (request == null)
-                return NotFound();
-
-            _context.FarmerRequests.Remove(request);
-            await _context.SaveChangesAsync();
-
-            return Ok();
         }
     }
 }

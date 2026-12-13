@@ -159,11 +159,14 @@
 
                 <div class="mt-3">
 
-                    <a asp-action="Edit"
-                       asp-route-id="@Model.QuotationId"
-                       class="quotation-edit-btn">
-                        Edit
-                    </a>
+                    @if (Model.QuotationStatus is not "Approved" and not "Rejected")
+                    {
+                        <a asp-action="Edit"
+                           asp-route-id="@Model.QuotationId"
+                           class="quotation-edit-btn">
+                            Edit
+                        </a>
+                    }
 
                     <a asp-action="Index" class="quotation-back-btn">
                         Back to Quotations

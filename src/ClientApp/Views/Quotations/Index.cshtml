@@ -160,6 +160,16 @@
 
 </div>
 
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
 <!-- Quotations List -->
 <div class="quotations-card shadow-sm">
 
@@ -236,11 +246,14 @@
                                     <i class="bi bi-eye"></i> Details
                                 </a>
 
-                                <a asp-action="Edit"
-                                   asp-route-id="@quotation.QuotationId"
-                                   class="btn btn-warning btn-sm">
-                                    <i class="bi bi-pencil-square"></i> Edit
-                                </a>
+                                @if (quotation.QuotationStatus is not "Approved" and not "Rejected")
+                                {
+                                    <a asp-action="Edit"
+                                       asp-route-id="@quotation.QuotationId"
+                                       class="btn btn-warning btn-sm">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </a>
+                                }
 
                             </td>
                         </tr>
