@@ -164,6 +164,7 @@
 {
     <div class="alert alert-success">@ok</div>
 }
+
 @if (TempData["Error"] is string err)
 {
     <div class="alert alert-danger">@err</div>
@@ -247,19 +248,11 @@
 
                                 @if (quotation.QuotationStatus is not "Approved" and not "Rejected")
                                 {
-                                <a asp-action="Edit"
-                                   asp-route-id="@quotation.QuotationId"
-                                   class="btn btn-warning btn-sm">
-                                    <i class="bi bi-pencil-square"></i> Edit
-                                </a>
-
-                                <form asp-action="Resend" asp-route-id="@quotation.QuotationId"
-                                      method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-success btn-sm"
-                                            title="Send this quotation to the agriculture officer again">
-                                        <i class="bi bi-send"></i> Resend
-                                    </button>
-                                </form>
+                                    <a asp-action="Edit"
+                                       asp-route-id="@quotation.QuotationId"
+                                       class="btn btn-warning btn-sm">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </a>
                                 }
 
                             </td>
