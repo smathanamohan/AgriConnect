@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using SupplierService.Data;
@@ -76,21 +77,6 @@ namespace SupplierService.Controllers
             await _context.SaveChangesAsync();
 
             return Ok(existingProfile);
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteProfile(int id)
-        {
-            var profile = await _context.SupplierProfiles.FindAsync(id);
-
-            if (profile == null)
-                return NotFound();
-
-            _context.SupplierProfiles.Remove(profile);
-
-            await _context.SaveChangesAsync();
-
-            return Ok();
         }
     }
 }

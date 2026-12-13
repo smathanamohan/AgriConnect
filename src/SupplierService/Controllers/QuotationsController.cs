@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
@@ -28,13 +29,14 @@ namespace SupplierService.Controllers
             return Ok(quotations);
         }
 
-        // Farmer pages: quotations an officer has approved (the farmer only ever sees verified prices)
+        // Farmer pages: quotations an officer has approved
         [HttpGet("approved")]
         public async Task<IActionResult> GetApproved()
         {
             var approved = await _context.Quotations
                 .Where(q => q.QuotationStatus == "Approved")
                 .ToListAsync();
+
             return Ok(approved);
         }
 
@@ -58,8 +60,11 @@ namespace SupplierService.Controllers
             _context.Quotations.Add(quotation);
             await _context.SaveChangesAsync();
 
-            // Send the new quotation to the Agriculture Officer for price verification
-            var farmerRequest = await _peers.GetRawFarmerRequestAsync(quotation.RequestId, Request.Headers.Authorization.ToString());
+            // Send the new quotation to the Agriculture Officer
+            var farmerRequest = await _peers.GetRawFarmerRequestAsync(
+                quotation.RequestId,
+                Request.Headers.Authorization.ToString());
+
             int.TryParse(User.FindFirst("userId")?.Value, out var supplierId);
 
             var sent = await _peers.SubmitToOfficerAsync(
@@ -77,7 +82,7 @@ namespace SupplierService.Controllers
             return Ok(quotation);
         }
 
-        // Supplier: send (again) a quotation the Officer service has not received
+        // Supplier: send again a quotation the Officer service has not received
         [HttpPost("{id}/resubmit")]
         public async Task<IActionResult> Resubmit(int id)
         {
@@ -90,20 +95,32 @@ namespace SupplierService.Controllers
                 return BadRequest("An officer has already decided on this quotation.");
 
             var bearer = Request.Headers.Authorization.ToString();
-            var farmerRequest = await _peers.GetRawFarmerRequestAsync(quotation.RequestId, bearer);
+
+            var farmerRequest = await _peers.GetRawFarmerRequestAsync(
+                quotation.RequestId,
+                bearer);
+
             int.TryParse(User.FindFirst("userId")?.Value, out var supplierId);
 
-            var sent = await _peers.SubmitToOfficerAsync(quotation, supplierId, farmerRequest?.FarmerId ?? 0, bearer);
+            var sent = await _peers.SubmitToOfficerAsync(
+                quotation,
+                supplierId,
+                farmerRequest?.FarmerId ?? 0,
+                bearer);
+
             quotation.QuotationStatus = sent ? "Pending" : "Not sent";
+
             await _context.SaveChangesAsync();
 
             return Ok(quotation);
         }
 
-        // Called by the Officer service after an officer approves or rejects the quotation
+        // Called by the Officer service after verification
         [HttpPut("{id}/verification")]
         [Authorize(Roles = "Officer,Admin")]
-        public async Task<IActionResult> SetVerification(int id, VerificationResult result)
+        public async Task<IActionResult> SetVerification(
+            int id,
+            VerificationResult result)
         {
             var quotation = await _context.Quotations.FindAsync(id);
 
@@ -111,51 +128,42 @@ namespace SupplierService.Controllers
                 return NotFound();
 
             quotation.QuotationStatus = result.Status;
+
             await _context.SaveChangesAsync();
 
             return Ok(quotation);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateQuotation(int id, Quotation quotation)
+        public async Task<IActionResult> UpdateQuotation(
+            int id,
+            Quotation quotation)
         {
             if (id != quotation.QuotationId)
                 return BadRequest();
 
             var existing = await _context.Quotations.FindAsync(id);
+
             if (existing == null)
                 return NotFound();
 
-            // Once an officer has decided, the quotation is part of the audit trail
+            // Once an officer has decided, the quotation cannot be changed
             if (existing.QuotationStatus is "Approved" or "Rejected")
-                return BadRequest($"This quotation was {existing.QuotationStatus.ToLower()} by an officer and can no longer be changed.");
+            {
+                return BadRequest(
+                    $"This quotation was {existing.QuotationStatus.ToLower()} by an officer and can no longer be changed.");
+            }
 
-            // The status is set only by the Officer service, never by the supplier
+            // Status is controlled only by the Officer service
             existing.SupplierName = quotation.SupplierName;
             existing.ProductName = quotation.ProductName;
             existing.Price = quotation.Price;
             existing.AvailableQuantity = quotation.AvailableQuantity;
             existing.DeliveryEstimate = quotation.DeliveryEstimate;
+
             await _context.SaveChangesAsync();
 
             return Ok(existing);
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteQuotation(int id)
-        {
-            var quotation = await _context.Quotations.FindAsync(id);
-
-            if (quotation == null)
-                return NotFound();
-
-            if (quotation.QuotationStatus == "Approved")
-                return BadRequest("An approved quotation cannot be deleted.");
-
-            _context.Quotations.Remove(quotation);
-            await _context.SaveChangesAsync();
-
-            return Ok();
         }
     }
 }

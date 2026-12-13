@@ -41,6 +41,12 @@ namespace ClientApp.Controllers
             return null!;
         }
 
+        private bool IsFinalized(string? status)
+        {
+            return string.Equals(status, "Approved", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(status, "Rejected", StringComparison.OrdinalIgnoreCase);
+        }
+
         public async Task<IActionResult> Index()
         {
             var access = CheckSupplier();
@@ -61,13 +67,18 @@ namespace ClientApp.Controllers
         // Open farmer requests for the "Farmer request" dropdown
         private async Task LoadRequestsAsync()
         {
-            var r = await _api.GetAsync<List<SupplierFarmerRequestVm>>("/gateway/supplier/farmerrequests");
+            var r = await _api.GetAsync<List<SupplierFarmerRequestVm>>(
+                "/gateway/supplier/farmerrequests");
 
             ViewBag.Requests = (r.Data ?? new List<SupplierFarmerRequestVm>())
-                .Where(x => !string.Equals(x.RequestStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                .Where(x => !string.Equals(
+                    x.RequestStatus,
+                    "Approved",
+                    StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-            if (!r.Ok) ViewBag.RequestsError = r.Error;
+            if (!r.Ok)
+                ViewBag.RequestsError = r.Error;
         }
 
         public async Task<IActionResult> Create(int? requestId)
@@ -83,7 +94,8 @@ namespace ClientApp.Controllers
                 SupplierName = HttpContext.Session.GetString("name") ?? ""
             };
 
-            var req = (ViewBag.Requests as List<SupplierFarmerRequestVm>)?.FirstOrDefault(x => x.RequestId == requestId);
+            var req = (ViewBag.Requests as List<SupplierFarmerRequestVm>)?
+                .FirstOrDefault(x => x.RequestId == requestId);
 
             if (req != null)
             {
@@ -95,6 +107,7 @@ namespace ClientApp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(QuotationVm model)
         {
             var access = CheckSupplier();
@@ -150,10 +163,17 @@ namespace ClientApp.Controllers
             if (!result.Ok || result.Data == null)
                 return NotFound();
 
+            if (IsFinalized(result.Data.QuotationStatus))
+            {
+                TempData["Error"] = "Approved or Rejected quotations cannot be edited.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
             return View(result.Data);
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, QuotationVm model)
         {
             var access = CheckSupplier();
@@ -161,6 +181,23 @@ namespace ClientApp.Controllers
 
             if (id != model.QuotationId)
                 return BadRequest();
+
+            // Get the original quotation from the API
+            var existing = await _api.GetAsync<QuotationVm>(
+                $"/gateway/supplier/quotations/{id}");
+
+            if (!existing.Ok || existing.Data == null)
+                return NotFound();
+
+            // Do not allow editing finalized quotations
+            if (IsFinalized(existing.Data.QuotationStatus))
+            {
+                TempData["Error"] = "Approved or Rejected quotations cannot be edited.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            // Keep the original status
+            model.QuotationStatus = existing.Data.QuotationStatus;
 
             if (!ModelState.IsValid)
                 return View(model);

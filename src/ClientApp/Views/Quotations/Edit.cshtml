@@ -166,11 +166,7 @@
 
                         <div class="col-md-6 mb-3">
                             <label asp-for="QuotationStatus" class="form-label"></label>
-                            <select asp-for="QuotationStatus" class="form-select">
-                                <option value="Pending">Pending</option>
-                                <option value="Accepted">Accepted</option>
-                                <option value="Rejected">Rejected</option>
-                            </select>
+                            <input asp-for="QuotationStatus" class="form-control" readonly />
                         </div>
 
                     </div>

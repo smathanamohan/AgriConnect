@@ -133,9 +133,23 @@
 
                         <div class="col-md-6 mb-3">
                             <label asp-for="RequestId" class="form-label">
-                                Request ID
+                                Farmer Request
                             </label>
-                            <input asp-for="RequestId" type="number" class="form-control" />
+
+                            <select asp-for="RequestId" id="requestSelect" class="form-select">
+                                <option value="">Select Farmer Request</option>
+
+                                @foreach (var request in requests)
+                                {
+                                    <option value="@request.RequestId"
+                                            data-product="@request.ProductName"
+                                            data-qty="@request.Quantity">
+                                        Request #@request.RequestId - @request.FarmerName - @request.ProductName
+                                    </option>
+                                }
+                            </select>
+
+                            <span asp-validation-for="RequestId" class="text-danger"></span>
                         </div>
 
                         <div class="col-md-6 mb-3">
@@ -173,17 +187,6 @@
                             <input asp-for="DeliveryEstimate" class="form-control" />
                         </div>
 
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="QuotationStatus" class="form-label">
-                                Status
-                            </label>
-                            <select asp-for="QuotationStatus" class="form-select">
-                                <option value="Pending">Pending</option>
-                                <option value="Accepted">Accepted</option>
-                                <option value="Rejected">Rejected</option>
-                            </select>
-                        </div>
-
                     </div>
 
                     <hr />
@@ -206,18 +209,33 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
     <script>
-        // Fill product and quantity from the chosen farmer request (supplier can still change them)
         (function () {
             const sel = document.getElementById('requestSelect');
+
             if (!sel) return;
-            sel.addEventListener('change', function () {
-                const o = sel.options[sel.selectedIndex];
+
+            function fillRequestDetails() {
+                const option = sel.options[sel.selectedIndex];
+
                 const product = document.getElementById('ProductName');
-                const qty = document.getElementById('AvailableQuantity');
-                if (o.dataset.product && product && !product.value) product.value = o.dataset.product;
-                if (o.dataset.qty && qty && (!qty.value || qty.value === '0')) qty.value = o.dataset.qty;
-            });
+                const quantity = document.getElementById('AvailableQuantity');
+
+                if (option.dataset.product && product) {
+                    product.value = option.dataset.product;
+                }
+
+                if (option.dataset.qty && quantity) {
+                    quantity.value = option.dataset.qty;
+                }
+            }
+
+            sel.addEventListener('change', fillRequestDetails);
+
+            if (sel.value) {
+                fillRequestDetails();
+            }
         })();
     </script>
 }
