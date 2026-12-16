@@ -1,7 +1,7 @@
 /* =====================================================
    AgriConnect - Admin pages (ad-*)
-   Loaded after officer.css (reuses the of-* building blocks).
-   ===================================================== */
+   
+   ============================== */
 .of-hero-admin {
     background: linear-gradient(110deg, rgba(8, 28, 16, .94) 0%, rgba(8, 28, 16, .75) 55%, rgba(8, 28, 16, .4) 100%), url("/images/admin.jpg") right center / cover no-repeat, var(--forest);
 }
